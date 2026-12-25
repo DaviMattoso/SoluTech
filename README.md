@@ -15,7 +15,7 @@ Site Institucional
 
 ## Como o site foi feito
 
-Uma página só, dividida nas mesmas ideias da empresa: início, soluções, públicos, sobre, cases e contato.
+Uma página só, dividida nas mesmas ideias da empresa: início, soluções, públicos, método, sobre e contato.
 
 | Arquivo | Função |
 | --- | --- |
@@ -23,8 +23,10 @@ Uma página só, dividida nas mesmas ideias da empresa: início, soluções, pú
 | `404.html` | Resposta quando o endereço não existe |
 | `css/style.css` | Visual, layout responsivo e temas claro e escuro |
 | `js/theme-init.js` | Aplica o tema salvo antes da primeira pintura |
-| `js/script.js` | Menu, troca de tema, slides de trabalhos e formulário |
-| `img/` | Logo, banner e imagens dos públicos |
+| `js/script.js` | Menu, troca de tema, exemplos interativos e formulário |
+| `js/galaxy.js` | Fundo do site: galáxia de código em WebGL que reage ao cursor |
+| `img/` | Logo, as duas peças em 3D do símbolo e a imagem de compartilhamento |
+| `fonts/` | Funnel Display e Funnel Sans, servidas pelo próprio site (licença OFL) |
 | `robots.txt` | Permissão de rastreamento e endereço do sitemap |
 | `sitemap.xml` | Mapa do site para os buscadores |
 | `.htaccess` | HTTPS, cache e cabeçalhos de segurança no Apache |

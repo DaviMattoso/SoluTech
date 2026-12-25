@@ -11,7 +11,6 @@ const selectAll = (selector, context = document) => [
 const root = document.documentElement;
 const themeToggle = select(".theme-toggle");
 const themeColor = select('meta[name="theme-color"]');
-const colorPreference = window.matchMedia("(prefers-color-scheme: dark)");
 const themeStorageKey = "solutech-theme";
 
 const getSavedTheme = () => {
@@ -26,10 +25,9 @@ const applyTheme = (theme, persist = false) => {
     const isDark = theme === "dark";
     root.dataset.theme = isDark ? "dark" : "light";
     root.style.colorScheme = isDark ? "dark" : "light";
-    themeColor?.setAttribute("content", isDark ? "#05070b" : "#08111f");
+    themeColor?.setAttribute("content", isDark ? "#050b1a" : "#dfe3e8");
 
     if (themeToggle) {
-        themeToggle.setAttribute("aria-pressed", String(isDark));
         themeToggle.setAttribute(
             "aria-label",
             isDark ? "Ativar tema claro" : "Ativar tema escuro",
@@ -48,16 +46,10 @@ const applyTheme = (theme, persist = false) => {
     }
 };
 
-applyTheme(
-    getSavedTheme() || root.dataset.theme || (colorPreference.matches ? "dark" : "light"),
-);
+applyTheme(getSavedTheme() || root.dataset.theme || "dark");
 
 themeToggle?.addEventListener("click", () => {
     applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
-});
-
-colorPreference.addEventListener?.("change", (event) => {
-    if (!getSavedTheme()) applyTheme(event.matches ? "dark" : "light");
 });
 
 /* =========================================================
@@ -103,7 +95,7 @@ if (menuToggle && navMenu) {
     });
 
     window.addEventListener("resize", () => {
-        if (window.innerWidth > 980) closeMenu();
+        if (window.innerWidth > 960) closeMenu();
     });
 }
 
@@ -128,7 +120,7 @@ if ("IntersectionObserver" in window) {
                     !link.classList.contains("nav-menu__cta") &&
                     link.getAttribute("href") === `#${visibleSection.target.id}`;
                 link.classList.toggle("active", isActive);
-                if (isActive) link.setAttribute("aria-current", "page");
+                if (isActive) link.setAttribute("aria-current", "true");
                 else link.removeAttribute("aria-current");
             });
         },
@@ -139,138 +131,219 @@ if ("IntersectionObserver" in window) {
 }
 
 /* =========================================================
-   TRABALHOS — SLIDES
+   ABERTURA: AS DUAS PEÇAS SE ENCAIXAM
 ========================================================= */
-const workStage = select(".work-stage");
-const workDeck = select(".work-deck");
+const mark = select(".mark");
 
-if (workStage && workDeck) {
-    const slides = selectAll(".work-slide", workDeck);
-    const tabs = selectAll('[role="tab"]', workDeck);
-    const panels = selectAll('[role="tabpanel"]', workDeck);
-    const pauseButton = select(".work-pause", workStage);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rotationMs = 6800;
-    let activeIndex = Math.max(slides.findIndex((slide) => slide.classList.contains("is-active")), 0);
-    let timer = 0;
-    let userPaused = false;
-    let pointerInside = false;
-    let focusInside = false;
-    let inView = !("IntersectionObserver" in window);
+if (mark) {
+    // Espera as imagens para o encaixe não acontecer com uma peça faltando.
+    const pieces = selectAll("img", mark).map((image) => image.decode().catch(() => {}));
+    Promise.all(pieces).then(() => mark.classList.add("is-ready"));
+}
 
-    const setPauseLabel = () => {
-        if (!pauseButton) return;
-        pauseButton.setAttribute(
-            "aria-label",
-            userPaused ? "Retomar a troca automática" : "Pausar a troca automática",
-        );
+/* =========================================================
+   EXEMPLO: PEDIDOS
+========================================================= */
+const ordersDemo = select("#demo-orders");
+
+if (ordersDemo) {
+    const stages = ["Separação", "Conferência", "Em rota", "Entregue"];
+    const orders = selectAll("li", ordersDemo);
+    const summary = select(".orders-summary", ordersDemo);
+
+    const updateSummary = () => {
+        const delivered = orders.filter((order) => Number(order.dataset.step) === 3).length;
+        const open = orders.length - delivered;
+        const parts = [];
+        if (open) parts.push(`${open} em andamento`);
+        if (delivered) parts.push(`${delivered} ${delivered === 1 ? "entregue" : "entregues"}`);
+        summary.textContent = parts.join(", ");
     };
 
-    const stopRotation = () => {
-        window.clearInterval(timer);
-        timer = 0;
-    };
-
-    const shouldRotate = () => !reducedMotion && !userPaused && !pointerInside && !focusInside && inView;
-
-    const startRotation = () => {
-        stopRotation();
-        if (!shouldRotate()) return;
-        timer = window.setInterval(() => {
-            activateSlide((activeIndex + 1) % slides.length);
-        }, rotationMs);
-    };
-
-    const activateSlide = (index, { focus = false } = {}) => {
-        activeIndex = index;
-
-        slides.forEach((slide, slideIndex) => {
-            const isActive = slideIndex === index;
-            slide.classList.toggle("is-active", isActive);
-            tabs[slideIndex].setAttribute("aria-selected", String(isActive));
-            tabs[slideIndex].tabIndex = isActive ? 0 : -1;
-            if (isActive) panels[slideIndex].removeAttribute("aria-hidden");
-            else panels[slideIndex].setAttribute("aria-hidden", "true");
-        });
-
-        if (focus) tabs[index].focus();
-        startRotation();
-    };
-
-    slides.forEach((slide, index) => {
-        slide.addEventListener("click", (event) => {
-            if (event.target.closest("a")) return;
-            activateSlide(index);
+    orders.forEach((order) => {
+        select(".order-next", order).addEventListener("click", ({ currentTarget }) => {
+            const step = Math.min(Number(order.dataset.step) + 1, 3);
+            order.dataset.step = String(step);
+            select(".order-stage", order).textContent = stages[step];
+            currentTarget.setAttribute("aria-disabled", String(step === 3));
+            if (step === 3) currentTarget.textContent = "Concluído";
+            updateSummary();
         });
     });
+}
 
-    workDeck.addEventListener("keydown", (event) => {
-        if (!event.target.closest('[role="tab"]')) return;
+/* =========================================================
+   EXEMPLO: TRIAGEM COM IA
+========================================================= */
+const triageDemo = select("#demo-triage");
 
-        const previous = (activeIndex - 1 + slides.length) % slides.length;
-        const next = (activeIndex + 1) % slides.length;
-        const keyMap = {
-            ArrowRight: next,
-            ArrowDown: next,
-            ArrowLeft: previous,
-            ArrowUp: previous,
-            Home: 0,
-            End: slides.length - 1,
-        };
+if (triageDemo) {
+    const messages = selectAll(".triage-inbox button", triageDemo);
+    const fields = selectAll("[data-field]", triageDemo);
+    const confirmButton = select(".triage-confirm", triageDemo);
 
-        if (!(event.key in keyMap)) return;
-        event.preventDefault();
-        activateSlide(keyMap[event.key], { focus: true });
+    const setConfirmed = (isConfirmed) => {
+        confirmButton.classList.toggle("is-done", isConfirmed);
+        confirmButton.textContent = isConfirmed ? "Confirmado" : "Confirmar";
+    };
+
+    messages.forEach((message) => {
+        message.addEventListener("click", () => {
+            messages.forEach((item) => item.setAttribute("aria-pressed", String(item === message)));
+            fields.forEach((field) => {
+                field.textContent = message.dataset[field.dataset.field];
+            });
+            setConfirmed(message.dataset.confirmed === "true");
+        });
     });
 
-    workStage.addEventListener("mouseenter", () => {
-        pointerInside = true;
-        stopRotation();
+    confirmButton.addEventListener("click", () => {
+        const current = messages.find((item) => item.getAttribute("aria-pressed") === "true");
+        current.dataset.confirmed = "true";
+        setConfirmed(true);
     });
+}
 
-    workStage.addEventListener("mouseleave", () => {
-        pointerInside = false;
-        startRotation();
-    });
+/* =========================================================
+   EXEMPLO: DIAGNÓSTICO DE CONSULTORIA
+========================================================= */
+const diagnosisDemo = select("#demo-diagnosis");
 
-    workStage.addEventListener("focusin", (event) => {
-        focusInside = Boolean(event.target.closest("[role='tab']"));
-        if (focusInside) stopRotation();
-        else startRotation();
-    });
+if (diagnosisDemo) {
+    const workDays = 22;
+    const hoursPerDay = 8;
+    const ordersInput = select("#dial-orders", diagnosisDemo);
+    const minutesInput = select("#dial-minutes", diagnosisDemo);
+    // A recomendação cresce com o tamanho do problema. "until" é o limite em horas por mês.
+    const advices = [
+        {
+            until: 15,
+            title: "Organizar a planilha e seguir em frente",
+            text: "O tempo perdido ainda é pequeno. Um sistema custaria mais do que resolve.",
+        },
+        {
+            until: 45,
+            title: "Criar um formulário de pedidos",
+            text: "O cliente preenche uma vez e a planilha se atualiza, sem ninguém redigitar.",
+        },
+        {
+            until: Infinity,
+            title: "Integrar o WhatsApp ao sistema de pedidos",
+            text: "O pedido entra sozinho e a equipe só confere as exceções.",
+        },
+    ];
 
-    workStage.addEventListener("focusout", (event) => {
-        if (workStage.contains(event.relatedTarget)) return;
-        focusInside = false;
-        startRotation();
-    });
+    const updateDiagnosis = () => {
+        const hours = (Number(ordersInput.value) * Number(minutesInput.value) * workDays) / 60;
+        const rounded = Math.round(hours);
+        const days = Math.round(hours / hoursPerDay);
+        const advice = advices.find(({ until }) => hours < until);
 
-    pauseButton?.addEventListener("click", (event) => {
-        event.stopPropagation();
-        userPaused = !userPaused;
-        pauseButton.setAttribute("aria-pressed", String(userPaused));
-        setPauseLabel();
-        startRotation();
-    });
+        [ordersInput, minutesInput].forEach((input) => {
+            select(`output[for="${input.id}"]`, diagnosisDemo).textContent = input.value;
+        });
+        select(".diagnosis-cost strong", diagnosisDemo).textContent = `${rounded} ${rounded === 1 ? "hora" : "horas"}`;
+        select(".diagnosis-cost span", diagnosisDemo).textContent = days
+            ? `por mês, ou ${days} ${days === 1 ? "dia" : "dias"} de trabalho de uma pessoa`
+            : "por mês, menos de um dia de trabalho";
+        select(".diagnosis-advice h5", diagnosisDemo).textContent = advice.title;
+        select(".diagnosis-advice p", diagnosisDemo).textContent = advice.text;
+    };
 
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) stopRotation();
-        else startRotation();
-    });
+    [ordersInput, minutesInput].forEach((input) => input.addEventListener("input", updateDiagnosis));
+    updateDiagnosis();
+}
 
-    if ("IntersectionObserver" in window) {
-        const viewObserver = new IntersectionObserver(
-            ([entry]) => {
-                inView = entry.isIntersecting;
-                startRotation();
-            },
-            { threshold: 0.35 },
-        );
-        viewObserver.observe(workDeck);
-    }
+/* =========================================================
+   EXEMPLO: PREVISÃO DE ESTOQUE
+========================================================= */
+const stockDemo = select("#demo-stock");
 
-    if (reducedMotion && pauseButton) pauseButton.hidden = true;
-    activateSlide(activeIndex);
+if (stockDemo) {
+    // history: estoque dos últimos 6 dias até hoje. delivery: prazo do fornecedor, em dias.
+    const products = {
+        arroz: { history: [352, 310, 281, 243, 212, 171, 140], perDay: 35, delivery: 6 },
+        cafe: { history: [199, 183, 160, 146, 125, 109, 90], perDay: 18, delivery: 4 },
+        leite: { history: [73, 67, 64, 61, 55, 53, 48], perDay: 4, delivery: 2 },
+    };
+    const chart = select(".stock-chart", stockDemo);
+    const buttons = selectAll("[data-product]", stockDemo);
+    const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+    let current = "arroz";
+
+    const drawStock = () => {
+        const { history, perDay, delivery } = products[current];
+        const stock = history[history.length - 1];
+        const lastDay = stock / perDay;
+        const width = chart.clientWidth;
+        const height = chart.clientHeight;
+        if (!width) return;
+
+        const x = (day) => 6 + ((day + 6) / 18) * (width - 12);
+        const y = (units) => 34 + (1 - units / history[0]) * (height - 64);
+        const floor = y(0);
+        const past = history.map((units, index) => `${x(index - 6)},${y(units)}`).join(" ");
+        const gap = delivery > lastDay
+            ? `<rect class="stock-gap" x="${x(lastDay)}" y="34" width="${x(delivery) - x(lastDay)}" height="${floor - 34}" />`
+            : "";
+        const endsAtEdge = lastDay > 9;
+
+        chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        chart.innerHTML = `
+            ${gap}
+            <polygon class="stock-area" points="${x(-6)},${floor} ${past} ${x(0)},${floor}" />
+            <line class="stock-floor" x1="0" x2="${width}" y1="${floor}" y2="${floor}" />
+            <line class="stock-delivery" x1="${x(delivery)}" x2="${x(delivery)}" y1="34" y2="${floor}" />
+            <polyline class="stock-past" points="${past}" />
+            <line class="stock-future" x1="${x(0)}" y1="${y(stock)}" x2="${x(lastDay)}" y2="${floor}" />
+            <circle class="stock-today" cx="${x(0)}" cy="${y(stock)}" r="7" />
+            <circle class="stock-end" cx="${x(lastDay)}" cy="${floor}" r="7" />
+            <text x="${x(delivery)}" y="22" text-anchor="middle">Entrega</text>
+            <text x="${x(0)}" y="${height - 6}" text-anchor="middle">Hoje</text>
+            <text x="${x(lastDay)}" y="${height - 6}" text-anchor="${endsAtEdge ? "end" : "middle"}">Acaba</text>`;
+    };
+
+    const updateStock = () => {
+        const { history, perDay, delivery } = products[current];
+        const stock = history[history.length - 1];
+        const lastDay = Math.floor(stock / perDay);
+        const slack = lastDay - delivery;
+        let decision = `Pode esperar. Compre em até ${slack} dias.`;
+        if (slack === 1) decision = "Faça o pedido até amanhã.";
+        if (slack === 0) decision = "Faça o pedido hoje.";
+        if (slack < 0) decision = "Compre hoje de um fornecedor mais rápido.";
+
+        select(".stock-decision", stockDemo).textContent = decision;
+        select(".stock-reason", stockDemo).textContent =
+            `Restam ${stock} unidades e saem ${perDay} por dia. O estoque acaba em ${plural(lastDay, "dia", "dias")}, ` +
+            `${slack < 0 ? "mas" : "e"} a entrega leva ${delivery}.`;
+        drawStock();
+    };
+
+    buttons.forEach((button) =>
+        button.addEventListener("click", () => {
+            if (button.dataset.product === current) return;
+            current = button.dataset.product;
+            buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            updateStock();
+
+            // A previsão se desenha a partir de hoje: é ela que muda a decisão.
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            select(".stock-future", chart).animate(
+                [{ clipPath: "inset(-10px 100% -10px 0)" }, { clipPath: "inset(-10px 0 -10px 0)" }],
+                { duration: 420, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
+            );
+            select(".stock-end", chart).animate([{ opacity: 0 }, { opacity: 1 }], {
+                duration: 160,
+                delay: 340,
+                fill: "backwards",
+                easing: "ease",
+            });
+        }),
+    );
+
+    updateStock();
+    if ("ResizeObserver" in window) new ResizeObserver(drawStock).observe(chart);
 }
 
 /* =========================================================
@@ -306,6 +379,8 @@ if (contactForm) {
     };
 
     phoneInput?.addEventListener("input", () => {
+        // Só formata com o cursor no fim, para não atrapalhar correções no meio do número.
+        if (phoneInput.selectionStart !== phoneInput.value.length) return;
         phoneInput.value = formatBrazilPhone(phoneInput.value);
     });
 
