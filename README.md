@@ -36,4 +36,4 @@ O formulário de contato envia a mensagem pelo [Web3Forms](https://web3forms.com
 ## Onde encontrar a SoluTech
 
 - Site: [solutechdigital.com.br](https://solutechdigital.com.br)
-- E-mail: [comercial@solutechdigital.com.br](mailto:comercial@solutechdigital.com.br)
+- E-mail: [contato@solutechdigital.com.br](mailto:contato@solutechdigital.com.br)
