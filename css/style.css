@@ -1032,13 +1032,9 @@ li[data-step="3"] .order-track i {
 
 .stock-chart {
     width: 100%;
-    height: 240px;
+    height: 260px;
     display: block;
     overflow: visible;
-}
-
-.stock-chart > :not(text) {
-    filter: url("#tremor");
 }
 
 .stock-chart text {
@@ -1046,38 +1042,46 @@ li[data-step="3"] .order-track i {
     font: 600 14px var(--sans);
 }
 
-.stock-area {
-    fill: color-mix(in srgb, var(--link) 20%, transparent);
-}
-
-.stock-gap {
-    fill: color-mix(in srgb, var(--danger) 26%, transparent);
-}
-
-.stock-floor,
-.stock-delivery {
-    stroke: var(--pen);
-    stroke-width: 2;
-}
-
-.stock-past,
-.stock-future {
+.stock-chart path {
     fill: none;
-    stroke: var(--link);
-    stroke-width: 5;
+    stroke: var(--pen);
+    stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
-.stock-future {
-    stroke-dasharray: 1 10;
+.stock-chart :is(.stock-past-fill, .stock-today-fill, .stock-next-fill) {
+    stroke: var(--link);
+    stroke-width: 1.6;
 }
 
-.stock-today {
-    fill: var(--link);
+.stock-chart .stock-today-fill {
+    stroke-width: 2.4;
 }
 
-.stock-end {
+.stock-chart .stock-next {
+    stroke: var(--link);
+    stroke-dasharray: 5 6;
+}
+
+.stock-chart .stock-next-fill {
+    opacity: 0.45;
+}
+
+.stock-chart .stock-arrow {
+    fill: var(--paper);
+}
+
+.stock-chart .stock-arrow-fill {
+    stroke-width: 1.4;
+}
+
+.stock-chart .stock-end {
+    stroke: var(--danger);
+    stroke-width: 3.4;
+}
+
+.stock-chart .stock-end-label {
     fill: var(--danger);
 }
 

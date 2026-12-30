@@ -274,33 +274,77 @@ if (stockDemo) {
     const drawStock = () => {
         const { history, perDay, delivery } = products[current];
         const stock = history[history.length - 1];
-        const lastDay = stock / perDay;
+        const lastDay = Math.floor(stock / perDay);
         const width = chart.clientWidth;
         const height = chart.clientHeight;
-        if (!width) return;
+        if (!width || !window.Sketch) return;
 
-        const x = (day) => 6 + ((day + 6) / 18) * (width - 12);
-        const y = (units) => 34 + (1 - units / history[0]) * (height - 64);
-        const floor = y(0);
-        const past = history.map((units, index) => `${x(index - 6)},${y(units)}`).join(" ");
-        const gap = delivery > lastDay
-            ? `<rect class="stock-gap" x="${x(lastDay)}" y="34" width="${x(delivery) - x(lastDay)}" height="${floor - 34}" />`
-            : "";
-        const endsAtEdge = lastDay > 9;
+        // Uma barra por dia: 6 dias passados, hoje e 12 dias de previsão.
+        const { createRandom, line, hatch } = window.Sketch;
+        const random = createRandom(4211);
+        const left = 12;
+        const floor = height - 34;
+        const slot = (width - left - 24) / 19;
+        const barWidth = slot * 0.66;
+        const x = (day) => left + 6 + (day + 6.5) * slot;
+        const barHeight = (units) => (units / history[0]) * (floor - 44);
+        const pen = (className, d) => `<path class="${className}" d="${d}" />`;
+
+        const bar = (day, units, className, gap) => {
+            const h = barHeight(units);
+            const x0 = x(day) - barWidth / 2;
+            const x1 = x0 + barWidth;
+            const y0 = floor - h;
+            const outline =
+                line(random, x0, floor, x0 + 0.8, y0, 1) +
+                line(random, x0 - 1.5, y0 + 0.6, x1 + 1.5, y0 - 0.6, 0.8) +
+                line(random, x1, y0, x1 - 0.6, floor, 1);
+            return pen(`${className}-fill`, hatch(random, x0, y0, barWidth, h, gap)) + pen(className, outline);
+        };
+
+        const past = history
+            .map((units, index) => bar(index - 6, units, index === 6 ? "stock-today" : "stock-past", index === 6 ? 4 : 8))
+            .join("");
+        let future = "";
+        for (let day = 1; day < lastDay; day += 1) future += bar(day, stock - perDay * day, "stock-next", 13);
+
+        // Um X vermelho em cada dia sem estoque, até a entrega chegar.
+        let empty = "";
+        const arm = Math.min(barWidth / 2, 9);
+        for (let day = lastDay; day <= Math.max(lastDay, delivery - 1); day += 1) {
+            const cy = floor - arm - 9;
+            empty +=
+                line(random, x(day) - arm, cy - arm, x(day) + arm, cy + arm, 1) +
+                line(random, x(day) + arm, cy - arm, x(day) - arm, cy + arm, 1);
+        }
+
+        // Seta da entrega, apontando para o dia em que ela chega.
+        const tip = floor - (delivery < lastDay ? barHeight(stock - perDay * delivery) : 0) - 9;
+        const ax = x(delivery);
+        const wing = Math.min(slot * 0.62, 13);
+        const stem = wing * 0.5;
+        const neck = tip - wing * 1.2;
+        const arrow = `M${ax - stem} 31L${ax + stem} 30L${ax + stem - 1} ${neck}L${ax + wing} ${neck - 1}L${ax} ${tip}L${ax - wing} ${neck + 1}L${ax - stem + 1} ${neck}Z`;
+
+        const axisEnd = width - 6;
+        const axes =
+            line(random, left, floor + 5, left - 1, 14, 1.2) +
+            `M${left - 6} 24L${left - 1} 13L${left + 5} 23` +
+            line(random, left - 6, floor, axisEnd, floor + 0.5, 1.2) +
+            `M${axisEnd - 10} ${floor - 6}L${axisEnd} ${floor}L${axisEnd - 11} ${floor + 6}`;
+        const endsAtEdge = lastDay > 10;
 
         chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
         chart.innerHTML = `
-            ${gap}
-            <polygon class="stock-area" points="${x(-6)},${floor} ${past} ${x(0)},${floor}" />
-            <line class="stock-floor" x1="0" x2="${width}" y1="${floor}" y2="${floor}" />
-            <line class="stock-delivery" x1="${x(delivery)}" x2="${x(delivery)}" y1="34" y2="${floor}" />
-            <polyline class="stock-past" points="${past}" />
-            <line class="stock-future" x1="${x(0)}" y1="${y(stock)}" x2="${x(lastDay)}" y2="${floor}" />
-            <circle class="stock-today" cx="${x(0)}" cy="${y(stock)}" r="7" />
-            <circle class="stock-end" cx="${x(lastDay)}" cy="${floor}" r="7" />
-            <text x="${x(delivery)}" y="22" text-anchor="middle">Entrega</text>
-            <text x="${x(0)}" y="${height - 6}" text-anchor="middle">Hoje</text>
-            <text x="${x(lastDay)}" y="${height - 6}" text-anchor="${endsAtEdge ? "end" : "middle"}">Acaba</text>`;
+            ${past}
+            <g class="stock-future">${future}</g>
+            ${pen("stock-axis", axes)}
+            ${pen("stock-arrow", arrow)}
+            ${pen("stock-arrow-fill", hatch(random, ax - stem, 32, stem * 2, Math.max(neck - 32, 0), 6))}
+            ${pen("stock-end", empty)}
+            <text x="${ax}" y="20" text-anchor="middle">Entrega</text>
+            <text x="${x(0)}" y="${height - 8}" text-anchor="middle">Hoje</text>
+            <text class="stock-end-label" x="${endsAtEdge ? x(lastDay) + slot / 2 : x(lastDay)}" y="${height - 8}" text-anchor="${endsAtEdge ? "end" : "middle"}">Acaba</text>`;
     };
 
     const updateStock = () => {

@@ -42,7 +42,23 @@
     };
 
     const line = (random, ax, ay, bx, by, amount = 1.4) =>
-        `M${ax} ${ay}${smooth(wobble(random, ax, ay, bx, by, amount))}`;
+        `M${ax.toFixed(1)} ${ay.toFixed(1)}${smooth(wobble(random, ax, ay, bx, by, amount))}`;
+
+    // Rabisco em diagonal para preencher um retângulo.
+    const hatch = (random, x, y, width, height, gap) => {
+        const jitter = () => (random() - 0.5) * 1.8;
+        const point = (px, py) => `${(px + jitter()).toFixed(1)} ${(py + jitter()).toFixed(1)}`;
+        let path = "";
+        for (let c = gap * 0.7; c < width + height; c += gap) {
+            const from = point(x + Math.max(0, c - height), y + Math.min(c, height));
+            const to = point(x + Math.min(c, width), y + Math.max(0, c - width));
+            path += `M${from}L${to}`;
+        }
+        return path;
+    };
+
+    // O gráfico de estoque, em script.js, usa o mesmo traço.
+    window.Sketch = { createRandom, line, hatch };
 
     const frame = (random, width, height, amount) => {
         const jitter = () => (random() - 0.5) * 2 * amount;
