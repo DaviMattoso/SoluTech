@@ -55,14 +55,15 @@
         </script>
         <link rel="preload" as="font" type="font/woff2" href="fonts/funnel-display.woff2" crossorigin />
         <link rel="preload" as="image" type="image/webp" href="img/peca-blue.webp" imagesrcset="img/peca-blue-560.webp 560w, img/peca-blue.webp 1000w" imagesizes="(max-width: 960px) 78vw, 46vw" />
-        <script src="js/theme-init.js?v=20261225-04"></script>
+        <script src="js/theme-init.js?v=20261229-01"></script>
         <link rel="icon" href="img/logo.png" type="image/png" />
         <link rel="apple-touch-icon" href="img/logo.png" />
-        <link rel="stylesheet" href="css/style.css?v=20261225-04" />
+        <link rel="stylesheet" href="css/style.css?v=20261229-01" />
         <title>SoluTech | Software que encaixa na sua operação</title>
     </head>
     <body>
         <canvas class="galaxy" aria-hidden="true"></canvas>
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="tremor" filterUnits="userSpaceOnUse" x="-20" y="-20" width="1400" height="300"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="6" /></filter></svg>
         <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
         <header class="header">
@@ -116,121 +117,171 @@
                         <p>Cada solução abaixo tem um pequeno exemplo que funciona. Os dados são fictícios.</p>
                     </header>
 
-                    <article class="solution" id="software">
-                        <div class="solution-copy" data-quiet>
-                            <h3>Software sob medida</h3>
-                            <p>Sistemas web, aplicativos, APIs e integrações desenhados em volta do processo que você já tem.</p>
-                            <p class="solution-try">Avance um pedido e veja a operação se atualizar.</p>
-                        </div>
-                        <div class="stage stage--blue">
-                            <div class="panel" id="demo-orders">
-                                <div class="panel-head"><h4>Pedidos de hoje</h4><p class="orders-summary" role="status">4 em andamento</p></div>
-                                <ul class="orders">
-                                    <li data-step="0">
-                                        <div class="order-id"><strong>Pedido 1842</strong><span>12 caixas para Boa Viagem</span></div>
-                                        <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                                        <span class="order-stage">Separação</span>
-                                        <button type="button" class="order-next" aria-label="Avançar pedido 1842">Avançar</button>
-                                    </li>
-                                    <li data-step="1">
-                                        <div class="order-id"><strong>Pedido 1848</strong><span>3 caixas para Casa Forte</span></div>
-                                        <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                                        <span class="order-stage">Conferência</span>
-                                        <button type="button" class="order-next" aria-label="Avançar pedido 1848">Avançar</button>
-                                    </li>
-                                    <li data-step="2">
-                                        <div class="order-id"><strong>Pedido 1851</strong><span>8 caixas para Olinda</span></div>
-                                        <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                                        <span class="order-stage">Em rota</span>
-                                        <button type="button" class="order-next" aria-label="Avançar pedido 1851">Avançar</button>
-                                    </li>
-                                    <li data-step="0">
-                                        <div class="order-id"><strong>Pedido 1853</strong><span>5 caixas para o Pina</span></div>
-                                        <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                                        <span class="order-stage">Separação</span>
-                                        <button type="button" class="order-next" aria-label="Avançar pedido 1853">Avançar</button>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="solution" id="inteligencia-artificial">
-                        <div class="solution-copy" data-quiet>
-                            <h3>IA aplicada ao processo</h3>
-                            <p>Classificação, assistência e automação nos pontos em que a equipe repete a mesma leitura todos os dias.</p>
-                            <p class="solution-try">Escolha uma mensagem. A IA sugere o destino, uma pessoa confirma.</p>
-                        </div>
-                        <div class="stage stage--ink">
-                            <div class="triage" id="demo-triage">
-                                <div class="triage-inbox" role="group" aria-label="Mensagens recebidas">
-                                    <button type="button" aria-pressed="true" data-type="Troca de produto" data-priority="Alta" data-target="Pós-venda">O pedido chegou com <mark>uma peça quebrada</mark>. Preciso <mark>trocar até sexta</mark>.</button>
-                                    <button type="button" aria-pressed="false" data-type="Documento fiscal" data-priority="Normal" data-target="Financeiro">Boa tarde! Segue a <mark>nota fiscal</mark> de novembro <mark>em anexo</mark>.</button>
-                                    <button type="button" aria-pressed="false" data-type="Orçamento" data-priority="Normal" data-target="Comercial">Vocês entregam em Olinda? <mark>Queria um orçamento</mark> para 40 caixas.</button>
-                                </div>
-                                <div class="triage-result">
-                                    <dl aria-live="polite">
-                                        <div><dt>Assunto</dt><dd data-field="type">Troca de produto</dd></div>
-                                        <div><dt>Prioridade</dt><dd data-field="priority">Alta</dd></div>
-                                        <div><dt>Enviar para</dt><dd data-field="target">Pós-venda</dd></div>
-                                    </dl>
-                                    <button type="button" class="btn btn--small triage-confirm">Confirmar</button>
+                    <article class="solution solution--split" id="software">
+                        <div class="window window--split">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--code">
+                                <div class="pane-head"><span class="tab">software.html</span></div>
+                                <div class="code" data-quiet>
+                                    <span class="tag" aria-hidden="true">&lt;software&gt;</span>
+                                    <h3>Software sob medida</h3>
+                                    <p>Sistemas web, aplicativos, APIs e integrações desenhados em volta do processo que você já tem.</p>
+                                    <p class="solution-try">Avance um pedido e veja a operação se atualizar.</p>
+                                    <span class="tag" aria-hidden="true">&lt;/software&gt;</span>
                                 </div>
                             </div>
+                            <div class="pane pane--demo">
+                                <div class="pane-head"><span class="tab">Pedidos</span></div>
+                                <div class="panel" id="demo-orders">
+                                    <div class="panel-head"><h4>Pedidos de hoje</h4><p class="orders-summary" role="status">4 em andamento</p></div>
+                                    <ul class="orders">
+                                        <li data-step="0">
+                                            <div class="order-id"><strong>Pedido 1842</strong><span>12 caixas para Boa Viagem</span></div>
+                                            <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                                            <span class="order-stage">Separação</span>
+                                            <button type="button" class="order-next" aria-label="Avançar pedido 1842">Avançar</button>
+                                        </li>
+                                        <li data-step="1">
+                                            <div class="order-id"><strong>Pedido 1848</strong><span>3 caixas para Casa Forte</span></div>
+                                            <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                                            <span class="order-stage">Conferência</span>
+                                            <button type="button" class="order-next" aria-label="Avançar pedido 1848">Avançar</button>
+                                        </li>
+                                        <li data-step="2">
+                                            <div class="order-id"><strong>Pedido 1851</strong><span>8 caixas para Olinda</span></div>
+                                            <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                                            <span class="order-stage">Em rota</span>
+                                            <button type="button" class="order-next" aria-label="Avançar pedido 1851">Avançar</button>
+                                        </li>
+                                        <li data-step="0">
+                                            <div class="order-id"><strong>Pedido 1853</strong><span>5 caixas para o Pina</span></div>
+                                            <div class="order-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                                            <span class="order-stage">Separação</span>
+                                            <button type="button" class="order-next" aria-label="Avançar pedido 1853">Avançar</button>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="window-status" aria-hidden="true"><span>main</span><span>UTF-8</span><span>HTML</span></div>
                         </div>
+                        <svg class="doodle doodle--pencil" viewBox="0 0 170 70" aria-hidden="true"><path class="d-blue" d="M34 22 128 8l9 25-95 18Z"/><path class="d-paper" d="m128 8 34 9-25 16Z"/><path class="d-ink" d="m151 14 11 3-8 5Z"/><path class="d-silver" d="m34 22-10 2 8 29 10-2Z"/><path class="d-sky" d="M24 24c-9 1-14 4-14 9 1 9 4 18 9 22 4 1 8 0 13-2Z"/><path class="d-line" d="m40 34 92-17"/></svg>
                     </article>
 
-                    <article class="solution" id="consultoria">
-                        <div class="solution-copy" data-quiet>
-                            <h3>Consultoria</h3>
-                            <p>Medimos o problema antes de propor tecnologia. Às vezes a resposta é um sistema, às vezes é uma planilha melhor.</p>
-                            <p class="solution-try">Ajuste os números de uma loja que copia pedidos do WhatsApp à mão.</p>
-                        </div>
-                        <div class="stage stage--silver">
-                            <div class="panel" id="demo-diagnosis">
-                                <h4>Quanto custa copiar pedidos à mão?</h4>
-                                <div class="dials">
-                                    <div class="dial">
-                                        <label for="dial-orders">Pedidos por dia</label>
-                                        <output for="dial-orders">40</output>
-                                        <input type="range" id="dial-orders" min="5" max="120" step="5" value="40" />
-                                    </div>
-                                    <div class="dial">
-                                        <label for="dial-minutes">Minutos por pedido</label>
-                                        <output for="dial-minutes">4</output>
-                                        <input type="range" id="dial-minutes" min="1" max="10" step="1" value="4" />
-                                    </div>
+                    <article class="solution solution--split solution--flip" id="inteligencia-artificial">
+                        <div class="window window--split">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--code">
+                                <div class="pane-head"><span class="tab">ia.html</span></div>
+                                <div class="code" data-quiet>
+                                    <span class="tag" aria-hidden="true">&lt;ia&gt;</span>
+                                    <h3>IA aplicada ao processo</h3>
+                                    <p>Classificação, assistência e automação nos pontos em que a equipe repete a mesma leitura todos os dias.</p>
+                                    <p class="solution-try">Escolha uma mensagem. A IA sugere o destino, uma pessoa confirma.</p>
+                                    <span class="tag" aria-hidden="true">&lt;/ia&gt;</span>
                                 </div>
-                                <div class="diagnosis" role="status">
-                                    <p class="diagnosis-cost"><strong>59 horas</strong> <span>por mês, ou 7 dias de trabalho de uma pessoa</span></p>
-                                    <div class="diagnosis-advice">
-                                        <h5>Integrar o WhatsApp ao sistema de pedidos</h5>
-                                        <p>O pedido entra sozinho e a equipe só confere as exceções.</p>
+                            </div>
+                            <div class="pane pane--demo">
+                                <div class="pane-head"><span class="tab">Mensagens</span></div>
+                                <div class="triage" id="demo-triage">
+                                    <div class="triage-inbox" role="group" aria-label="Mensagens recebidas">
+                                        <button type="button" aria-pressed="true" data-type="Troca de produto" data-priority="Alta" data-target="Pós-venda">O pedido chegou com <mark>uma peça quebrada</mark>. Preciso <mark>trocar até sexta</mark>.</button>
+                                        <button type="button" aria-pressed="false" data-type="Documento fiscal" data-priority="Normal" data-target="Financeiro">Boa tarde! Segue a <mark>nota fiscal</mark> de novembro <mark>em anexo</mark>.</button>
+                                        <button type="button" aria-pressed="false" data-type="Orçamento" data-priority="Normal" data-target="Comercial">Vocês entregam em Olinda? <mark>Queria um orçamento</mark> para 40 caixas.</button>
+                                    </div>
+                                    <div class="triage-result">
+                                        <dl aria-live="polite">
+                                            <div><dt>Assunto</dt><dd data-field="type">Troca de produto</dd></div>
+                                            <div><dt>Prioridade</dt><dd data-field="priority">Alta</dd></div>
+                                            <div><dt>Enviar para</dt><dd data-field="target">Pós-venda</dd></div>
+                                        </dl>
+                                        <button type="button" class="btn btn--small triage-confirm">Confirmar</button>
                                     </div>
                                 </div>
                             </div>
+                            <div class="window-status" aria-hidden="true"><span>main</span><span>UTF-8</span><span>HTML</span></div>
+                        </div>
+                        <svg class="doodle doodle--chat" viewBox="0 0 170 120" aria-hidden="true"><path class="d-paper" d="M12 13c26-5 58-7 84-7 6 0 8 4 8 9l1 30c0 5-2 8-7 8l-17 1 5 17-22-16-51 4c-5 0-8-3-8-8L4 22c0-5 3-8 8-9Z"/><path class="d-line" d="m20 24 66-4M21 35l67-4M22 45l42-2"/><path class="d-blue" d="M83 68c22 0 49 1 70 4 5 1 7 4 7 9l-3 25c-1 5-4 7-9 6l-38-3-18 9 5-12-16-1c-5-1-7-4-7-9l2-20c0-5 3-8 7-8Z"/><path class="d-line" d="m88 81 58 4M87 93l40 3"/></svg>
+                    </article>
+
+                    <article class="solution solution--overlap" id="consultoria">
+                        <div class="window window--front">
+                            <svg class="doodle doodle--gears" viewBox="0 0 150 120" aria-hidden="true"><path class="d-blue" d="m46 9 13-1 3 12 9 4 11-7 9 10-7 10 3 9 12 3v13l-12 3-4 9 7 11-10 9-10-7-9 4-3 11-13 1-3-12-9-4-11 6-9-9 7-11-4-9-11-3 0-13 12-3 4-9-7-10 10-10 10 7 9-4Z"/><circle class="d-paper" cx="53" cy="55" r="15"/><circle class="d-ink" cx="53" cy="55" r="4"/><path class="d-silver" d="m113 62 8 0 2 7 6 3 7-4 6 6-4 7 2 6 7 2 0 8-7 2-3 6 4 7-6 6-7-4-6 2-2 7-8 0-2-7-6-3-7 4-6-6 4-7-2-6-7-2 0-8 7-2 3-6-4-7 6-6 7 4 6-2Z"/><circle class="d-paper" cx="117" cy="91" r="9"/></svg>
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--code">
+                                <div class="pane-head"><span class="tab">consultoria.html</span></div>
+                                <div class="code" data-quiet>
+                                    <span class="tag" aria-hidden="true">&lt;consultoria&gt;</span>
+                                    <h3>Consultoria</h3>
+                                    <p>Medimos o problema antes de propor tecnologia. Às vezes a resposta é um sistema, às vezes é uma planilha melhor.</p>
+                                    <p class="solution-try">Ajuste os números de uma loja que copia pedidos do WhatsApp à mão.</p>
+                                    <span class="tag" aria-hidden="true">&lt;/consultoria&gt;</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="window window--back">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--demo">
+                                <div class="pane-head"><span class="tab">Calculadora</span></div>
+                                <div class="panel" id="demo-diagnosis">
+                                    <h4>Quanto custa copiar pedidos à mão?</h4>
+                                    <div class="dials">
+                                        <div class="dial">
+                                            <label for="dial-orders">Pedidos por dia</label>
+                                            <output for="dial-orders">40</output>
+                                            <input type="range" id="dial-orders" min="5" max="120" step="5" value="40" />
+                                        </div>
+                                        <div class="dial">
+                                            <label for="dial-minutes">Minutos por pedido</label>
+                                            <output for="dial-minutes">4</output>
+                                            <input type="range" id="dial-minutes" min="1" max="10" step="1" value="4" />
+                                        </div>
+                                    </div>
+                                    <div class="diagnosis" role="status">
+                                        <p class="diagnosis-cost"><strong>59 horas</strong> <span>por mês, ou 7 dias de trabalho de uma pessoa</span></p>
+                                        <div class="diagnosis-advice">
+                                            <h5>Integrar o WhatsApp ao sistema de pedidos</h5>
+                                            <p>O pedido entra sozinho e a equipe só confere as exceções.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="window-status" aria-hidden="true"><span>main</span><span>UTF-8</span><span>HTML</span></div>
                         </div>
                     </article>
 
-                    <article class="solution" id="dados">
-                        <div class="solution-copy" data-quiet>
-                            <h3>Dados para decidir</h3>
-                            <p>Painéis que reconhecem o padrão nos seus números e avisam enquanto ainda dá tempo de agir.</p>
-                            <p class="solution-try">Compare os produtos de um mercado. O maior estoque é o primeiro a faltar.</p>
-                        </div>
-                        <div class="stage stage--sky">
-                            <div class="stock" id="demo-stock">
-                                <div class="segmented" role="group" aria-label="Produto">
-                                    <button type="button" data-product="arroz" aria-pressed="true">Arroz</button>
-                                    <button type="button" data-product="cafe" aria-pressed="false">Café</button>
-                                    <button type="button" data-product="leite" aria-pressed="false">Leite</button>
+                    <article class="solution solution--overlap solution--flip" id="dados">
+                        <div class="window window--front">
+                            <svg class="doodle doodle--chart" viewBox="0 0 150 120" aria-hidden="true"><path class="d-paper" d="m18 14 112-6 8 92-114 9Z"/><path class="d-silver" d="m37 71 16-1 2 27-17 2Z"/><path class="d-sky" d="m64 52 17-1 3 44-17 1Z"/><path class="d-blue" d="m92 32 17-1 5 61-18 1Z"/><path class="d-line" d="m33 55 27-18 18 4 29-22"/></svg>
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--code">
+                                <div class="pane-head"><span class="tab">dados.html</span></div>
+                                <div class="code" data-quiet>
+                                    <span class="tag" aria-hidden="true">&lt;dados&gt;</span>
+                                    <h3>Dados para decidir</h3>
+                                    <p>Painéis que reconhecem o padrão nos seus números e avisam enquanto ainda dá tempo de agir.</p>
+                                    <p class="solution-try">Compare os produtos de um mercado. O maior estoque é o primeiro a faltar.</p>
+                                    <span class="tag" aria-hidden="true">&lt;/dados&gt;</span>
                                 </div>
-                                <div class="stock-reading" role="status">
-                                    <p class="stock-decision">Compre hoje de um fornecedor mais rápido.</p>
-                                    <p class="stock-reason">Restam 140 unidades e saem 35 por dia. O estoque acaba em 4 dias, mas a entrega leva 6.</p>
-                                </div>
-                                <svg class="stock-chart" aria-hidden="true"></svg>
                             </div>
+                        </div>
+                        <div class="window window--back">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--demo">
+                                <div class="pane-head"><span class="tab">Estoque</span></div>
+                                <div class="stock" id="demo-stock">
+                                    <div class="segmented" role="group" aria-label="Produto">
+                                        <button type="button" data-product="arroz" aria-pressed="true">Arroz</button>
+                                        <button type="button" data-product="cafe" aria-pressed="false">Café</button>
+                                        <button type="button" data-product="leite" aria-pressed="false">Leite</button>
+                                    </div>
+                                    <div class="stock-reading" role="status">
+                                        <p class="stock-decision">Compre hoje de um fornecedor mais rápido.</p>
+                                        <p class="stock-reason">Restam 140 unidades e saem 35 por dia. O estoque acaba em 4 dias, mas a entrega leva 6.</p>
+                                    </div>
+                                    <svg class="stock-chart" aria-hidden="true"></svg>
+                                </div>
+                            </div>
+                            <div class="window-status" aria-hidden="true"><span>main</span><span>UTF-8</span><span>HTML</span></div>
                         </div>
                     </article>
                 </div>
@@ -240,23 +291,39 @@
                 <div class="container">
                     <h2 id="audience-title" data-quiet>Dois tamanhos de desafio, o mesmo cuidado.</h2>
                     <div class="halves">
-                        <article class="half half--blue">
-                            <h3>Para empresas</h3>
-                            <p>Sistemas, integrações e consultoria para reduzir atritos, organizar processos e sustentar o crescimento.</p>
-                            <ul>
-                                <li>Software para processos reais</li>
-                                <li>Integrações e automações</li>
-                                <li>Indicadores para gestão</li>
-                            </ul>
+                        <article class="half half--blue window">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--code">
+                                <div class="pane-head"><span class="tab">empresas.html</span></div>
+                                <div class="code">
+                                    <span class="tag" aria-hidden="true">&lt;empresas&gt;</span>
+                                    <h3>Para empresas</h3>
+                                    <p>Sistemas, integrações e consultoria para reduzir atritos, organizar processos e sustentar o crescimento.</p>
+                                    <ul>
+                                        <li>Software para processos reais</li>
+                                        <li>Integrações e automações</li>
+                                        <li>Indicadores para gestão</li>
+                                    </ul>
+                                    <span class="tag" aria-hidden="true">&lt;/empresas&gt;</span>
+                                </div>
+                            </div>
                         </article>
-                        <article class="half half--silver">
-                            <h3>Para você</h3>
-                            <p>Projetos digitais, automações e orientação para quem contrata tecnologia diretamente e quer avançar com segurança.</p>
-                            <ul>
-                                <li>Atendimento próximo</li>
-                                <li>Escopo explicado com clareza</li>
-                                <li>Solução adequada ao objetivo</li>
-                            </ul>
+                        <article class="half half--silver window">
+                            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <div class="pane pane--code">
+                                <div class="pane-head"><span class="tab">voce.html</span></div>
+                                <div class="code">
+                                    <span class="tag" aria-hidden="true">&lt;voce&gt;</span>
+                                    <h3>Para você</h3>
+                                    <p>Projetos digitais, automações e orientação para quem contrata tecnologia diretamente e quer avançar com segurança.</p>
+                                    <ul>
+                                        <li>Atendimento próximo</li>
+                                        <li>Escopo explicado com clareza</li>
+                                        <li>Solução adequada ao objetivo</li>
+                                    </ul>
+                                    <span class="tag" aria-hidden="true">&lt;/voce&gt;</span>
+                                </div>
+                            </div>
                         </article>
                     </div>
                 </div>
@@ -300,53 +367,60 @@
                         </address>
                     </div>
 
-                    <form
-                        class="contact-form"
-                        id="contact-form"
-                        action="https://api.web3forms.com/submit"
-                        method="post"
-                        accept-charset="UTF-8"
-                        aria-describedby="form-status"
-                    >
-                        <input type="hidden" name="access_key" value="ead56778-ef9d-4264-87fa-d85376203e64" />
-                        <input type="hidden" name="from_name" value="Site SoluTech" />
-                        <div class="form-honeypot" aria-hidden="true">
-                            <label for="solutech-leave-blank">Não preencha este campo</label>
-                            <input id="solutech-leave-blank" type="text" name="solutech_leave_blank" tabindex="-1" autocomplete="off" />
-                            <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+                    <div class="window contact-window">
+                        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <div class="pane">
+                            <div class="pane-head"><span class="tab">contato.html</span></div>
+                            <form
+                                class="contact-form"
+                                id="contact-form"
+                                action="https://api.web3forms.com/submit"
+                                method="post"
+                                accept-charset="UTF-8"
+                                aria-describedby="form-status"
+                            >
+                                <input type="hidden" name="access_key" value="ead56778-ef9d-4264-87fa-d85376203e64" />
+                                <input type="hidden" name="from_name" value="Site SoluTech" />
+                                <div class="form-honeypot" aria-hidden="true">
+                                    <label for="solutech-leave-blank">Não preencha este campo</label>
+                                    <input id="solutech-leave-blank" type="text" name="solutech_leave_blank" tabindex="-1" autocomplete="off" />
+                                    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+                                </div>
+                                <div class="form-field">
+                                    <label for="contact-name">Nome</label>
+                                    <input id="contact-name" type="text" name="name" placeholder="Como podemos chamar você?" autocomplete="name" minlength="2" maxlength="100" required />
+                                </div>
+                                <div class="form-field">
+                                    <label for="contact-email">E-mail</label>
+                                    <input id="contact-email" type="email" name="email" placeholder="voce@empresa.com" autocomplete="email" maxlength="254" required />
+                                </div>
+                                <div class="form-field">
+                                    <label for="contact-subject">Assunto</label>
+                                    <input id="contact-subject" type="text" name="subject" placeholder="Sobre o que vamos conversar?" minlength="3" maxlength="140" required />
+                                </div>
+                                <div class="form-field">
+                                    <label for="contact-phone">Celular</label>
+                                    <input id="contact-phone" type="tel" name="phone" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="tel" pattern="^\([1-9]{2}\) \d{4,5}-\d{4}$" title="Informe um telefone com DDD. Exemplo: (81) 99999-9999" maxlength="16" required />
+                                </div>
+                                <div class="form-field form-field--full">
+                                    <label for="contact-message">Mensagem</label>
+                                    <textarea id="contact-message" name="message" placeholder="Descreva sua necessidade em poucas palavras." rows="4" minlength="10" maxlength="2000" required></textarea>
+                                </div>
+                                <div class="captcha-field">
+                                    <span class="captcha-field__label">Verificação de segurança</span>
+                                    <div class="h-captcha" data-captcha="true" data-lang="pt"></div>
+                                    <noscript><p class="captcha-warning">Ative o JavaScript para realizar a verificação de segurança.</p></noscript>
+                                </div>
+                                <div class="consent-field">
+                                    <input id="contact-consent" type="checkbox" name="consentimento" value="Autorizado o uso dos dados apenas para retorno deste contato." required />
+                                    <label for="contact-consent">Autorizo a SoluTech a usar estes dados somente para responder este contato.</label>
+                                </div>
+                                <button type="submit" class="btn form-submit">Enviar mensagem</button>
+                                <p class="form-status" id="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+                            </form>
                         </div>
-                        <div class="form-field">
-                            <label for="contact-name">Nome</label>
-                            <input id="contact-name" type="text" name="name" placeholder="Como podemos chamar você?" autocomplete="name" minlength="2" maxlength="100" required />
-                        </div>
-                        <div class="form-field">
-                            <label for="contact-email">E-mail</label>
-                            <input id="contact-email" type="email" name="email" placeholder="voce@empresa.com" autocomplete="email" maxlength="254" required />
-                        </div>
-                        <div class="form-field">
-                            <label for="contact-subject">Assunto</label>
-                            <input id="contact-subject" type="text" name="subject" placeholder="Sobre o que vamos conversar?" minlength="3" maxlength="140" required />
-                        </div>
-                        <div class="form-field">
-                            <label for="contact-phone">Celular</label>
-                            <input id="contact-phone" type="tel" name="phone" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="tel" pattern="^\([1-9]{2}\) \d{4,5}-\d{4}$" title="Informe um telefone com DDD. Exemplo: (81) 99999-9999" maxlength="16" required />
-                        </div>
-                        <div class="form-field form-field--full">
-                            <label for="contact-message">Mensagem</label>
-                            <textarea id="contact-message" name="message" placeholder="Descreva sua necessidade em poucas palavras." rows="4" minlength="10" maxlength="2000" required></textarea>
-                        </div>
-                        <div class="captcha-field">
-                            <span class="captcha-field__label">Verificação de segurança</span>
-                            <div class="h-captcha" data-captcha="true" data-lang="pt"></div>
-                            <noscript><p class="captcha-warning">Ative o JavaScript para realizar a verificação de segurança.</p></noscript>
-                        </div>
-                        <div class="consent-field">
-                            <input id="contact-consent" type="checkbox" name="consentimento" value="Autorizado o uso dos dados apenas para retorno deste contato." required />
-                            <label for="contact-consent">Autorizo a SoluTech a usar estes dados somente para responder este contato.</label>
-                        </div>
-                        <button type="submit" class="btn form-submit">Enviar mensagem</button>
-                        <p class="form-status" id="form-status" role="status" aria-live="polite" tabindex="-1"></p>
-                    </form>
+                        <div class="window-status" aria-hidden="true"><span>main</span><span>UTF-8</span><span>HTML</span></div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -393,8 +467,9 @@
             </div>
         </footer>
 
-        <script src="js/script.js?v=20261225-04"></script>
-        <script src="js/galaxy.js?v=20261225-04"></script>
+        <script src="js/script.js?v=20261229-01"></script>
+        <script src="js/sketch.js?v=20261229-01"></script>
+        <script src="js/galaxy.js?v=20261229-01"></script>
         <script src="https://web3forms.com/client/script.js" async defer referrerpolicy="no-referrer"></script>
     </body>
 </html>
