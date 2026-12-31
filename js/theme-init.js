@@ -29,6 +29,6 @@
         /* Se a cena 3D demorar demais ou não carregar, a página aparece mesmo assim. */
         setTimeout(function () {
             if (!root.classList.contains("film-playing")) root.classList.remove("film-on");
-        }, 7000);
+        }, 8500);
     }
 })();

@@ -13,26 +13,13 @@
 
     const skipButton = film.querySelector(".film-skip");
     const replayButton = document.querySelector(".film-replay");
-    const lines = [...film.querySelectorAll(".film-line")];
     const markPieces = [...document.querySelectorAll(".mark use, .mark g")];
     const LEAVE = 600;
-    const PATIENCE = 6000;
+    const PATIENCE = 8000;
     let run = 0;
     let scene = null;
     let frame = 0;
     let isReplay = false;
-
-    lines.forEach((line) => {
-        const words = line.textContent.split(" ");
-        line.replaceChildren(
-            ...words.flatMap((word, index) => {
-                const span = document.createElement("span");
-                span.textContent = word;
-                span.style.setProperty("--i", index);
-                return index ? [" ", span] : [span];
-            }),
-        );
-    });
 
     let filePromise;
     const prepare = () => {
@@ -73,7 +60,6 @@
             cancelAnimationFrame(frame);
             root.classList.remove("film-on", "film-playing");
             film.classList.remove("is-leaving");
-            lines.forEach((line) => line.classList.remove("is-on", "is-off"));
             scene?.dispose();
             scene = null;
             // O contexto do canvas foi solto: a próxima sessão usa um novo.
@@ -92,9 +78,9 @@
             if (isCurrent() && !root.classList.contains("film-playing")) finish();
         }, isReplay ? PATIENCE * 3 : PATIENCE); // quem pediu para rever espera mais
         try {
-            const [wordmark] = await prepare();
+            const [letters] = await prepare();
             if (!isCurrent()) return;
-            scene = window.createFilmScene(film.querySelector(".film-canvas"), { wordmark });
+            scene = window.createFilmScene(film.querySelector(".film-canvas"), { letters });
             await scene.ready();
             if (!isCurrent()) return;
             scene.render(0);
@@ -113,7 +99,8 @@
         let slow = 0;
         let heavy = 0;
         const tick = (now) => {
-            const passed = (now - last) / 1000;
+            // O primeiro quadro pode trazer um horário anterior ao do início.
+            const passed = Math.max(0, now - last) / 1000;
             last = now;
             // Um engasgo não faz o filme pular: o relógio anda no máximo 100 ms por quadro.
             time += Math.min(passed, 0.1);
@@ -128,11 +115,13 @@
                 slow = 0;
             }
             scene.aim(document.querySelector(".mark svg").getBoundingClientRect());
-            scene.render(Math.min(time, scene.END));
-            lines.forEach((line) => {
-                line.classList.toggle("is-on", time > line.dataset.from && time < line.dataset.to);
-                line.classList.toggle("is-off", time >= line.dataset.to);
-            });
+            try {
+                scene.render(Math.min(time, scene.END));
+            } catch {
+                // Se a cena falhar no meio, a página abre em vez de ficar presa.
+                finish();
+                return;
+            }
             if (time >= scene.END) {
                 finish({ landed: true });
                 return;

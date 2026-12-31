@@ -68,29 +68,26 @@ window.createBrandKit = (canvas, { alpha = false, antialias = false } = {}) => {
 
     /* ---------- Formas ---------- */
     const loader = new T3.SVGLoader();
-    const shapesOf = (d, cx = CENTER.x, cy = CENTER.y) => {
+    const shapesOf = (d, cx = CENTER.x, cy = CENTER.y, detail = 10) => {
         const { paths } = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${d}"/></svg>`);
         const place = (points) => {
             const flat = points.map(({ x, y }) => new T3.Vector2((x - cx) * UNIT, (cy - y) * UNIT));
             return flat.filter((p, i) => i === 0 || p.distanceTo(flat[i - 1]) > 0.0015);
         };
         return paths.flatMap((path) => path.toShapes()).map((shape) => {
-            const flipped = new T3.Shape(place(shape.getPoints(10)));
-            flipped.holes = shape.holes.map((hole) => new T3.Path(place(hole.getPoints(10))));
+            const flipped = new T3.Shape(place(shape.getPoints(detail)));
+            flipped.holes = shape.holes.map((hole) => new T3.Path(place(hole.getPoints(detail))));
             return flipped;
         });
     };
-    const solid = (d, depth, bevel) => {
-        // O filme e o site usam as mesmas peças: calcular uma vez basta.
-        const name = `${depth}|${bevel}|${d}`;
-        if (solids.has(name)) return solids.get(name);
-        const geometry = new T3.ExtrudeGeometry(shapesOf(d), {
+    const extrude = (shapes, depth, bevel, rounds = small ? 3 : 5) => {
+        const geometry = new T3.ExtrudeGeometry(shapes, {
             depth: depth - bevel * 2,
             bevelEnabled: bevel > 0,
             bevelSize: bevel,
             bevelOffset: -bevel,
             bevelThickness: bevel,
-            bevelSegments: small ? 3 : 5,
+            bevelSegments: rounds,
             curveSegments: 4,
         });
         geometry.translate(0, 0, -depth / 2 + bevel);
@@ -103,8 +100,13 @@ window.createBrandKit = (canvas, { alpha = false, antialias = false } = {}) => {
             if (flat) [0, 1, 2].forEach((n) => normal.setXYZ(i + n, 0, 0, Math.sign(z)));
         }
         for (let i = 0; i < position.count; i += 1) uv.setXY(i, position.getX(i) / 5 + 0.5, position.getY(i) / 5 + 0.5);
-        solids.set(name, smooth);
         return smooth;
+    };
+    const solid = (d, depth, bevel) => {
+        // O filme e o site usam as mesmas peças: calcular uma vez basta.
+        const name = `${depth}|${bevel}|${d}`;
+        if (!solids.has(name)) solids.set(name, extrude(shapesOf(d), depth, bevel));
+        return solids.get(name);
     };
 
     /* Os degradês vêm dos mesmos <linearGradient> da logo em SVG. */
@@ -144,6 +146,10 @@ window.createBrandKit = (canvas, { alpha = false, antialias = false } = {}) => {
             return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 
+    // Numa quina muito fina a conta da luz pode estourar e virar um ponto verde aceso: ali fica a cor lisa.
+    const SAFE = `vec3 lit=gl_FragColor.rgb;
+        if(!(min(lit.r,min(lit.g,lit.b))>=0.&&max(lit.r,max(lit.g,lit.b))<60.))gl_FragColor.rgb=clamp(diffuseColor.rgb,0.,1.)*.4;`;
+
     /* Material que nasce numa frente de luz, na direção do corte da peça. */
     const forming = (options, axis, range) => {
         const material = new T3.MeshPhysicalMaterial({ side: T3.DoubleSide, ...options });
@@ -176,7 +182,7 @@ window.createBrandKit = (canvas, { alpha = false, antialias = false } = {}) => {
                     `#include <emissivemap_fragment>
                     if(uReveal<1.)totalEmissiveRadiance+=uEdge*(6.*exp(-front*46.)+.7*exp(-front*9.));`,
                 )
-                .replace("#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,diffuseColor.rgb,uFlat);");
+                .replace("#include <opaque_fragment>", `#include <opaque_fragment>\n${SAFE}\ngl_FragColor.rgb=mix(gl_FragColor.rgb,diffuseColor.rgb,uFlat);`);
         };
         material.uniformsOfFilm = uniforms;
         return material;
@@ -293,10 +299,10 @@ window.createBrandKit = (canvas, { alpha = false, antialias = false } = {}) => {
     const glyphTexture = () => new T3.CanvasTexture(sheet);
 
     return {
-        T3, UNIT, CENTER, OFFSET, NOISE, small,
+        T3, UNIT, CENTER, OFFSET, NOISE, SAFE, small,
         clamp, mix, step, out, random, between,
         renderer, scene, camera, spark,
-        solid, forming,
+        shapesOf, extrude, solid, forming,
         logo, blue, silver, circuits, flow,
         makeDecks, glyphTexture,
     };

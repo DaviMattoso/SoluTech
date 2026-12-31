@@ -547,7 +547,7 @@ p {
 
 /* =========================================================
    4.1 APRESENTAÇÃO DA MARCA
-   O filme é desenhado em 3D no canvas. Aqui ficam só as frases e os botões.
+   O filme, com o texto, é desenhado em 3D no canvas. Aqui ficam só os botões.
 ========================================================= */
 .sprite {
     position: absolute;
@@ -642,60 +642,6 @@ p {
 
 .film-playing .film-canvas {
     opacity: 1;
-}
-
-.film-line {
-    position: absolute;
-    left: 50%;
-    bottom: clamp(88px, 10vh, 120px);
-    isolation: isolate;
-    width: min(88vw, 20ch);
-    font: 600 clamp(1.75rem, 4.2vw, 3.5rem)/1.02 var(--display);
-    letter-spacing: -0.035em;
-    text-align: center;
-    text-wrap: balance;
-    text-shadow: 0 0 28px var(--noite-profunda), 0 0 60px var(--noite-profunda);
-    transform: translateX(-50%);
-}
-
-.film-line::before {
-    content: "";
-    position: absolute;
-    inset: -90px -140px;
-    z-index: -1;
-    background: radial-gradient(closest-side, rgb(0 3 14 / 88%) 30%, transparent);
-    opacity: 0;
-    transition: opacity 600ms ease;
-}
-
-.film-line.is-on::before {
-    opacity: 1;
-}
-
-.film-line span {
-    display: inline-block;
-    opacity: 0;
-    filter: blur(14px);
-    transform: translateY(0.35em) scale(1.08);
-    transition:
-        opacity 700ms var(--ease),
-        filter 700ms var(--ease),
-        transform 900ms var(--ease);
-    transition-delay: calc(var(--i) * 70ms);
-}
-
-.film-line.is-on span {
-    opacity: 1;
-    filter: none;
-    transform: none;
-}
-
-.film-line.is-off span {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(-0.2em);
-    transition-duration: 400ms;
-    transition-delay: calc(var(--i) * 25ms);
 }
 
 /* =========================================================
