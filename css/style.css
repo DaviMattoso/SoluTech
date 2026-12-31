@@ -546,6 +546,476 @@ p {
 }
 
 /* =========================================================
+   4.1 APRESENTAÇÃO DA MARCA
+   Construção, encaixe, nome, uso e assinatura, em cortes secos de cor chapada.
+   As peças só deslizam, na direção em que foram cortadas: 42 graus na azul, 36 na prata.
+========================================================= */
+.sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.film {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    background: var(--azul);
+    color: #ffffff;
+}
+
+.film-on .film {
+    display: block;
+}
+
+.film.is-leaving {
+    opacity: 0;
+    transition: opacity 320ms ease;
+}
+
+.film-skip {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 28px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--noite);
+    box-shadow: 0 0 0 1px #4a5a80;
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.film-replay {
+    min-height: 44px;
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    font-weight: 500;
+    text-decoration: underline 1px;
+    text-underline-offset: 5px;
+}
+
+.film-replay svg {
+    width: 16px;
+    fill: var(--azul-no-escuro);
+}
+
+.scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    overflow: hidden;
+    background: var(--noite-profunda);
+}
+
+.scene.is-on {
+    display: grid;
+}
+
+/* Construção */
+.scene--build {
+    background: var(--azul);
+}
+
+.scene--build > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.guides path {
+    fill: none;
+    stroke: rgb(255 255 255 / 50%);
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    animation: draw 900ms var(--ease) both;
+}
+
+.guides path:nth-child(n + 3) {
+    animation-delay: 120ms;
+}
+
+.guides path:nth-child(n + 5) {
+    animation-delay: 300ms;
+}
+
+.guides path:nth-child(n + 7) {
+    animation-delay: 480ms;
+}
+
+.draw {
+    fill: #ffffff;
+    fill-opacity: 0.16;
+    stroke: #ffffff;
+    stroke-width: 6;
+    animation: appear 500ms 700ms ease both, fill-in 200ms 2350ms ease forwards;
+}
+
+.draw--silver {
+    animation-delay: 950ms, 2350ms;
+}
+
+.drag {
+    animation: drag 800ms 1500ms var(--ease) both;
+}
+
+.pointer {
+    fill: #ffffff;
+    animation: point 2200ms 300ms var(--ease) both;
+}
+
+.measure {
+    fill: #ffffff;
+    stroke: #ffffff;
+    stroke-width: 6;
+    animation: appear 300ms 1100ms ease both, leave 200ms 2350ms ease forwards;
+}
+
+.measure text {
+    stroke: none;
+    font: 500 64px var(--code);
+}
+
+@keyframes draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes leave {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes fill-in {
+    to {
+        fill-opacity: 1;
+    }
+}
+
+@keyframes drag {
+    from {
+        transform: translate(330px, 240px);
+    }
+}
+
+/* O cursor chega à peça prata, pega e leva até o encaixe. */
+@keyframes point {
+    0% {
+        opacity: 0;
+        transform: translate(2300px, 1500px);
+        animation-timing-function: var(--ease);
+    }
+    12% {
+        opacity: 1;
+    }
+    54.5% {
+        opacity: 1;
+        transform: translate(1790px, 1130px);
+        animation-timing-function: var(--ease);
+    }
+    91%,
+    100% {
+        opacity: 1;
+        transform: translate(1460px, 890px);
+    }
+}
+
+/* Encaixe */
+.scene--fit svg {
+    height: min(62vh, 92vw);
+    overflow: visible;
+}
+
+.scene--fit .mark-line {
+    animation-duration: 700ms;
+}
+
+.scene--fit .mark-blue {
+    animation-delay: 350ms;
+}
+
+.scene--fit .mark-silver {
+    animation-delay: 650ms;
+}
+
+/* Nome */
+.scene--name {
+    background: var(--nevoa);
+}
+
+.brackets {
+    position: relative;
+    width: min(74vw, 760px);
+    padding: clamp(28px, 5vw, 64px);
+}
+
+.brackets::before,
+.brackets::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(var(--azul) 0 0) 0 0 / 28px 4px,
+        linear-gradient(var(--azul) 0 0) 0 0 / 4px 28px,
+        linear-gradient(var(--azul) 0 0) 100% 100% / 28px 4px,
+        linear-gradient(var(--azul) 0 0) 100% 100% / 4px 28px;
+    background-repeat: no-repeat;
+    animation: close-in 600ms var(--ease) both;
+}
+
+.brackets::after {
+    transform: scaleX(-1);
+    animation-name: close-in-flip;
+}
+
+.brackets img {
+    animation: wipe 700ms 100ms var(--ease) both;
+}
+
+@keyframes close-in {
+    from {
+        opacity: 0;
+        inset: -60px;
+    }
+}
+
+@keyframes close-in-flip {
+    from {
+        opacity: 0;
+        inset: -60px;
+    }
+}
+
+@keyframes wipe {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+/* Pergunta e resposta */
+.scene--ask {
+    align-content: center;
+    gap: clamp(28px, 5vh, 56px);
+}
+
+.ask {
+    width: min(86vw, 680px);
+    min-height: 72px;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    border: 2px solid var(--azul-no-escuro);
+    border-radius: 36px;
+    background: var(--noite);
+    font-size: clamp(1.0625rem, 2.4vw, 1.5rem);
+    box-shadow: 0 0 0 12px rgb(0 87 251 / 28%);
+    animation: open 500ms var(--ease) both;
+}
+
+.ask i {
+    width: 3px;
+    height: 1.3em;
+    margin-left: 3px;
+    flex: none;
+    background: var(--ciano);
+}
+
+.answer {
+    min-height: 1px;
+    text-align: center;
+}
+
+.answer strong {
+    display: block;
+    font: 600 clamp(4rem, 17vw, 13rem)/0.94 var(--display);
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+    animation: rise 500ms 1700ms var(--ease) both;
+}
+
+.answer span {
+    display: block;
+    margin-top: 20px;
+    color: #a9b5ca;
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    animation: appear 300ms 1900ms ease both;
+}
+
+@keyframes open {
+    from {
+        opacity: 0;
+        clip-path: inset(-14px 45% round 48px);
+    }
+    to {
+        clip-path: inset(-14px round 48px);
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(60px);
+    }
+}
+
+/* Ícones do manual chegando de todos os lados */
+.scene--tiles {
+    background: var(--noite);
+}
+
+.scene--tiles p {
+    max-width: 10.5ch;
+    font: 600 clamp(2.5rem, 6vw, 5.5rem)/0.94 var(--display);
+    letter-spacing: -0.035em;
+    text-align: center;
+    animation: appear 300ms 250ms ease both;
+}
+
+.tile {
+    --size: clamp(92px, 13vw, 184px);
+    position: absolute;
+    top: calc(50% + var(--y) - var(--size) / 2);
+    left: calc(50% + var(--x) - var(--size) / 2);
+    width: var(--size);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 18%;
+    background: #0d1b3d;
+    animation: arrive 800ms var(--ease) both;
+}
+
+.tile .icon {
+    width: 50%;
+    margin: 0;
+    justify-self: center;
+}
+
+.tile:nth-child(1) { --x: -33vw; --y: -26vh; }
+.tile:nth-child(2) { --x: 0vw; --y: -34vh; animation-delay: 60ms; }
+.tile:nth-child(3) { --x: 33vw; --y: -26vh; animation-delay: 120ms; }
+.tile:nth-child(4) { --x: 33vw; --y: 26vh; animation-delay: 180ms; }
+.tile:nth-child(5) { --x: 0vw; --y: 34vh; animation-delay: 240ms; }
+.tile:nth-child(6) { --x: -33vw; --y: 26vh; animation-delay: 300ms; }
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        transform: translate(calc(var(--x) * 0.9), calc(var(--y) * 0.9));
+    }
+}
+
+/* Aplicações */
+.scene--card {
+    background: var(--prata);
+}
+
+.card {
+    position: absolute;
+    width: min(70vw, 560px);
+    aspect-ratio: 9 / 5;
+    overflow: hidden;
+    box-shadow: 0 24px 50px rgb(6 18 43 / 22%);
+    animation: slide-blue 600ms var(--ease) both;
+}
+
+.card--back {
+    background: var(--noite-profunda);
+    translate: -18% -24%;
+}
+
+.card--back svg {
+    position: absolute;
+    top: -12%;
+    left: 38%;
+    width: 78%;
+}
+
+.card--front {
+    padding: clamp(20px, 3vw, 40px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    color: var(--noite);
+    font-weight: 500;
+    translate: 18% 34%;
+    animation-name: slide-silver;
+}
+
+.card--front img {
+    width: 56%;
+}
+
+.scene--shirt {
+    background: var(--azul);
+}
+
+.scene--shirt > svg {
+    width: min(84vw, 78vh);
+    animation: slide-blue 600ms var(--ease) both;
+}
+
+.scene--app {
+    background: var(--nevoa);
+}
+
+.app {
+    width: min(52vw, 40vh);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 22%;
+    background: var(--noite-profunda);
+    animation: slide-silver 600ms var(--ease) both;
+}
+
+.app svg {
+    height: 62%;
+}
+
+@keyframes slide-blue {
+    from {
+        transform: translate(-90px, 81px);
+    }
+}
+
+@keyframes slide-silver {
+    from {
+        transform: translate(90px, 65px);
+    }
+}
+
+/* Assinatura */
+.scene--sign img {
+    width: min(68vw, 62vh);
+    animation: appear 400ms ease both;
+}
+
+/* =========================================================
    5. SOLUÇÕES E JANELAS
 ========================================================= */
 .solutions,

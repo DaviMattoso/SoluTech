@@ -13,5 +13,22 @@
         theme = "light";
     }
 
-    document.documentElement.dataset.theme = theme;
+    var root = document.documentElement;
+    root.dataset.theme = theme;
+
+    /* A apresentação da marca abre a primeira visita. Quem chega por um link
+       interno, já viu nesta sessão ou prefere menos movimento vai direto ao site. */
+    var seen = true;
+    try {
+        seen = sessionStorage.getItem("solutech-film") === "1";
+    } catch (error) {
+        seen = false;
+    }
+    if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        root.classList.add("film-on");
+        /* Se js/film.js não carregar, a página aparece mesmo assim. */
+        setTimeout(function () {
+            if (!root.classList.contains("film-playing")) root.classList.remove("film-on");
+        }, 4000);
+    }
 })();
