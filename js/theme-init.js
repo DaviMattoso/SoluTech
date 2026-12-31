@@ -26,9 +26,9 @@
     }
     if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         root.classList.add("film-on");
-        /* Se js/film.js não carregar, a página aparece mesmo assim. */
+        /* Se a cena 3D demorar demais ou não carregar, a página aparece mesmo assim. */
         setTimeout(function () {
             if (!root.classList.contains("film-playing")) root.classList.remove("film-on");
-        }, 4000);
+        }, 7000);
     }
 })();

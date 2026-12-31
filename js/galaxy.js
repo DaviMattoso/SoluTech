@@ -292,6 +292,8 @@
     const smooth = (value) => value * value * (3 - 2 * value);
 
     const draw = (step, elapsed) => {
+        // Com o filme da marca na frente, a placa de vídeo fica toda para ele.
+        if (root.classList.contains("film-on") && !document.querySelector(".film.is-leaving")) return;
         const scroll = window.scrollY;
         // Áreas claras cobrem o fundo: sem noite na tela, não há o que desenhar.
         if (nightZones.length && !nightZones.some((zone) => zone.bottom > scroll && zone.top < scroll + height)) return;
