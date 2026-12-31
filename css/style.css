@@ -1608,6 +1608,314 @@ li[data-step="3"] .order-stage {
 }
 
 /* =========================================================
+   10.1 MOVIMENTO
+   .moves entra com js/motion.js e .has-stage com js/stage.js. Sem eles, ou para
+   quem prefere menos movimento, a página fica parada e completa.
+   --k: 1 é solto, 0 é encaixado. --m: o mesmo, para cada peça, com atraso.
+========================================================= */
+.header::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--azul-no-escuro);
+    transform: scaleX(var(--read, 0));
+    transform-origin: 0 0;
+}
+
+.stage {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.stage-on .stage {
+    opacity: 1;
+}
+
+.stage-on .mark svg {
+    opacity: 0;
+}
+
+.stage-on .mark {
+    cursor: pointer;
+}
+
+.dive,
+.method-stage,
+.contact-stage {
+    display: none;
+}
+
+.has-stage .dive {
+    height: 95svh;
+    display: block;
+}
+
+.has-stage .consulting {
+    padding-bottom: calc(var(--space) + 16svh);
+}
+
+.has-stage .contact-stage {
+    height: clamp(260px, 24vw, 360px);
+    margin-top: 40px;
+    display: block;
+}
+
+/* Método com o símbolo: os passos correm à esquerda e a construção fica à vista. */
+.has-stage .method .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 6vw, 96px);
+}
+
+.has-stage .method .section-head {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.has-stage .method-stage {
+    grid-area: 1 / 2 / span 2;
+    display: block;
+}
+
+.has-stage .method-stage > div {
+    position: sticky;
+    top: calc(var(--header-height) + 4vh);
+    height: calc(88svh - var(--header-height));
+}
+
+.has-stage .steps {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.has-stage .steps::before,
+.has-stage .steps::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 34vh;
+    left: 11px;
+    width: 6px;
+    background: var(--line);
+}
+
+.has-stage .steps::after {
+    background: var(--azul);
+    transform: scaleY(var(--built, 0));
+    transform-origin: 0 0;
+}
+
+.has-stage .steps li,
+.has-stage .steps li:nth-child(n) {
+    min-height: 52vh;
+    margin-top: 0;
+    padding: 0 0 0 clamp(52px, 5vw, 80px);
+}
+
+.has-stage .steps li:last-child {
+    min-height: 34vh;
+}
+
+.has-stage .steps li::after,
+.has-stage .riser {
+    display: none;
+}
+
+.has-stage .steps li::before {
+    border-color: var(--control);
+    transition: border-color 300ms ease, box-shadow 500ms var(--ease);
+}
+
+.has-stage .steps li.is-lit::before {
+    border-color: var(--ciano);
+    box-shadow: 0 0 0 8px rgb(0 220 255 / 16%);
+}
+
+.has-stage .steps h3 {
+    font-size: clamp(2.5rem, 5vw, 4.75rem);
+    line-height: 0.94;
+    color: var(--muted);
+    transition: color 400ms ease, transform 600ms var(--ease);
+}
+
+.has-stage .steps .is-lit h3 {
+    color: var(--ink);
+    transform: translateX(6px);
+}
+
+.has-stage .steps p {
+    font-size: 1.125rem;
+}
+
+.moves :is(.solutions, .consulting, .data, .audience, .about, .contact) {
+    overflow: clip;
+}
+
+.moves .word {
+    --m: clamp(0, (var(--k, 1) - 0.42 + var(--n) * 0.42) * 1.72, 1);
+    display: inline-block;
+    opacity: calc(1 - var(--m) * var(--m));
+    transform: translate(calc(var(--x) * var(--m)), calc(var(--y) * var(--m))) rotate(calc(var(--r) * var(--m)));
+}
+
+.moves .is-settled .word {
+    transform: none;
+}
+
+/* A frase da equipe se acende palavra por palavra, no ritmo da leitura. */
+.moves .about .word {
+    opacity: clamp(0.3, (1 - var(--k, 1)) * 5 - var(--n) * 4, 1);
+    transform: none;
+}
+
+.moves .window {
+    position: relative;
+    overflow: visible;
+    transform: perspective(1500px) translateY(calc(var(--k, 1) * 130px))
+        rotateX(calc((var(--k, 1) * 34 + var(--tilt-x, 0)) * 1deg)) rotateY(calc((var(--k, 1) * var(--side) * 20 + var(--tilt-y, 0)) * 1deg))
+        scale(calc(1 - var(--k, 1) * 0.14));
+}
+
+.moves .window.is-settled {
+    transform: none;
+}
+
+.moves .window-bar {
+    border-radius: 7px 7px 0 0;
+}
+
+.moves .piece {
+    --m: clamp(0, (var(--k, 1) - 0.34 + var(--n) * 0.32) * 1.7, 1);
+    opacity: calc(1 - var(--m) * var(--m));
+    transform: translate(calc(var(--x) * var(--m)), calc(var(--y) * var(--m))) rotate(calc(var(--r) * var(--m)));
+}
+
+.moves .is-settled .piece {
+    transform: none;
+}
+
+.window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(420px circle at var(--light-x, 50%) var(--light-y, 0%), color-mix(in srgb, var(--link) 11%, transparent), transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+}
+
+.energy {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.energy path {
+    fill: none;
+    stroke: var(--azul-no-escuro);
+    stroke-width: 4;
+    stroke-dasharray: 1 1.3;
+}
+
+.energy circle {
+    fill: var(--panel);
+    stroke: var(--ciano);
+    stroke-width: 4;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.stock-chart rect {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+
+/* As duas metades deslizam nos ângulos do símbolo: 42 graus na azul, 36 na prata. */
+.moves .half--blue {
+    transform: translate(calc(var(--k, 1) * -340px), calc(var(--k, 1) * 306px));
+}
+
+.moves .half--silver {
+    transform: translate(calc(var(--k, 1) * 340px), calc(var(--k, 1) * 247px));
+}
+
+.moves .halves.is-settled .half {
+    transform: none;
+}
+
+.half-cut use {
+    transition: transform 700ms var(--ease);
+}
+
+.moves .half-cut use:first-child {
+    transform: translate(-56px, 50px);
+}
+
+.moves .half-cut use:last-child {
+    transform: translate(56px, 41px);
+}
+
+.half li {
+    transition: padding-left 400ms var(--ease);
+}
+
+.moves .values div {
+    position: relative;
+    border-top-color: transparent;
+}
+
+.moves .values div::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: var(--link);
+    transform: scaleX(calc(1 - var(--k, 1)));
+    transform-origin: 0 0;
+}
+
+.btn {
+    transition: background-color 180ms ease, translate 300ms var(--ease);
+}
+
+.icon .node {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 400ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .window:hover::after {
+        opacity: 1;
+    }
+
+    .shelf a:hover .node {
+        transform: scale(1.3);
+    }
+
+    .moves .half:hover .half-cut use {
+        transform: none;
+    }
+
+    .moves .half:hover li {
+        padding-left: 14px;
+    }
+}
+
+/* =========================================================
    11. TELAS MENORES
 ========================================================= */
 @media (max-width: 1200px) {
@@ -1908,6 +2216,48 @@ li[data-step="3"] .order-stage {
 @keyframes fade {
     from {
         opacity: 0;
+    }
+}
+
+@media (max-width: 960px) {
+    .has-stage .dive {
+        height: 70svh;
+    }
+
+    .has-stage .method .container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .has-stage .method-stage {
+        grid-area: auto;
+        height: 78vw;
+        max-height: 60svh;
+        order: 1;
+    }
+
+    .has-stage .method-stage > div {
+        position: static;
+        height: 100%;
+    }
+
+    .has-stage .steps {
+        padding-bottom: 0;
+        order: 2;
+    }
+
+    .has-stage .steps li,
+    .has-stage .steps li:nth-child(n) {
+        min-height: 0;
+        padding-bottom: 56px;
+    }
+
+    .has-stage .steps::before,
+    .has-stage .steps::after {
+        bottom: 120px;
+    }
+
+    .has-stage .contact-stage {
+        height: 260px;
     }
 }
 

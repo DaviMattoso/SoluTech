@@ -11,7 +11,6 @@
     const film = document.querySelector(".film");
     if (!film) return;
 
-    const version = document.currentScript.src.split("?")[1] ?? "";
     const skipButton = film.querySelector(".film-skip");
     const replayButton = document.querySelector(".film-replay");
     const lines = [...film.querySelectorAll(".film-line")];
@@ -22,7 +21,6 @@
     let scene = null;
     let frame = 0;
     let isReplay = false;
-    let lettersPromise;
 
     lines.forEach((line) => {
         const words = line.textContent.split(" ");
@@ -36,26 +34,16 @@
         );
     });
 
-    const load = (src) =>
-        new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src = `${src}?${version}`;
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.append(script);
-        });
-    let codePromise;
-    // Sem placa de vídeo o navegador desenha pelo processador e trava: melhor abrir a página.
-    const hasGraphics = () => {
-        const probe = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-        probe?.getExtension("WEBGL_lose_context")?.loseContext();
-        return Boolean(probe);
-    };
+    let filePromise;
     const prepare = () => {
-        if (!hasGraphics()) return Promise.reject(new Error("Sem aceleração de vídeo"));
-        codePromise ??= Promise.all([load("js/vendor/three.min.js"), load("js/film-scene.js")]);
-        lettersPromise ??= fetch(`img/marca/letras.json?${version}`).then((answer) => answer.json());
-        return Promise.all([lettersPromise, codePromise, document.fonts.load('600 46px "Cascadia Code"').catch(() => {})]);
+        const { version, load, loadKit, isSupported } = window.SoluTechGraphics;
+        if (!isSupported()) return Promise.reject(new Error("Sem aceleração de vídeo"));
+        filePromise ??= Promise.all([
+            fetch(`img/marca/letras.json?${version}`).then((answer) => answer.json()),
+            load("js/film-scene.js"),
+            loadKit(),
+        ]);
+        return filePromise;
     };
 
     const isOpen = () => root.classList.contains("film-on") && !film.classList.contains("is-leaving");
@@ -91,6 +79,7 @@
             // O contexto do canvas foi solto: a próxima sessão usa um novo.
             const old = film.querySelector(".film-canvas");
             old.replaceWith(old.cloneNode());
+            document.dispatchEvent(new CustomEvent("film:end"));
             if (isReplay && hadFocus) replayButton?.focus({ preventScroll: true });
         }, LEAVE);
     };

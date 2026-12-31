@@ -401,6 +401,7 @@
 
     const refresh = () => {
         cancelAnimationFrame(frame);
+        root.classList.toggle("is-still", isPaused);
         if (isStill()) {
             pointer.active = false;
             pointer.strength = 0;

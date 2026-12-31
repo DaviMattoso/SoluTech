@@ -64,7 +64,7 @@ O visual segue o Manual de marca SoluTech 1.0: cores, tipografia, janelas, ícon
 
 ## Por dentro
 
-Feito com HTML, CSS e JavaScript puros, sem framework e sem etapa de build.
+Feito com HTML, CSS e JavaScript puros, sem framework e sem etapa de build. As cenas 3D usam a biblioteca three.js (MIT), servida do próprio site.
 
 - **Fundo em WebGL** com pausa manual e respeito a quem prefere menos movimento.
 - **Logo e gráfico em SVG**, nítidos em qualquer tela.
