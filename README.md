@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="img/logo.png" alt="Logo da SoluTech" width="88" />
+<img src="img/logo.png" alt="Logo da SoluTech" width="96" />
 
 # SoluTech
 
@@ -11,16 +11,15 @@ software sob medida, IA aplicada, consultoria e soluções de dados.
 
 [**Ver o site no ar**](https://davimattoso.github.io/SoluTech/)
 
-<img src="https://img.shields.io/badge/HTML5-0d1730?style=flat-square&logo=html5&logoColor=9fd3ff" alt="HTML5" />
-<img src="https://img.shields.io/badge/CSS3-0d1730?style=flat-square&logo=css&logoColor=9fd3ff" alt="CSS3" />
-<img src="https://img.shields.io/badge/JavaScript-0d1730?style=flat-square&logo=javascript&logoColor=9fd3ff" alt="JavaScript" />
-<img src="https://img.shields.io/badge/WebGL-0d1730?style=flat-square&logo=webgl&logoColor=9fd3ff" alt="WebGL" />
+<img src="https://img.shields.io/badge/HTML5-06122B?style=flat-square&logo=html5&logoColor=4C8DFF" alt="HTML5" />
+<img src="https://img.shields.io/badge/CSS3-06122B?style=flat-square&logo=css&logoColor=4C8DFF" alt="CSS3" />
+<img src="https://img.shields.io/badge/JavaScript-06122B?style=flat-square&logo=javascript&logoColor=4C8DFF" alt="JavaScript" />
+<img src="https://img.shields.io/badge/WebGL-06122B?style=flat-square&logo=webgl&logoColor=4C8DFF" alt="WebGL" />
 
 <br />
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/capa-claro.webp" />
-  <img src="docs/capa.webp" alt="Página inicial do site da SoluTech, com o símbolo em 3D sobre uma galáxia de código" />
+  <img src="docs/capa.webp" alt="Página inicial do site da SoluTech, com o símbolo da marca sobre um fundo de código em azul" />
 </picture>
 
 </div>
@@ -44,7 +43,7 @@ Somos sete cabeças em Recife com um objetivo em comum: transformar ideias em so
   </tr>
   <tr>
     <td width="50%"><img src="docs/consultoria.webp" alt="Calculadora que mostra quantas horas por mês se perde copiando pedidos à mão" /></td>
-    <td width="50%"><img src="docs/dados.webp" alt="Gráfico de barras desenhado à mão com a previsão de quando o estoque acaba" /></td>
+    <td width="50%"><img src="docs/dados.webp" alt="Gráfico de barras com a previsão de quando o estoque acaba" /></td>
   </tr>
   <tr>
     <td valign="top"><strong>Consultoria</strong><br />Ajuste os números e descubra quanto custa o trabalho manual.</td>
@@ -56,17 +55,19 @@ Somos sete cabeças em Recife com um objetivo em comum: transformar ideias em so
 
 | A SoluTech | No site |
 | --- | --- |
-| Soluções que se encaixam na operação | O símbolo da marca em duas peças 3D, uma azul e uma prateada |
-| Tecnologia é o nosso dia a dia | Uma galáxia de código no fundo, que reage ao cursor |
-| Feito sob medida, por pessoas | Janelas de editor de código com traço de desenho à mão |
-| Clareza na comunicação | Azul confortável para os olhos, textos diretos e temas claro e escuro |
+| Soluções que se encaixam na operação | As duas peças do símbolo deslizam e se encaixam na abertura; o mesmo S atravessa "Para empresas" e "Para você" |
+| Tecnologia é o nosso dia a dia | Um fundo de código nos azuis da marca, que reage ao cursor |
+| Em vez de explicar, deixamos você usar | Uma vitrine leva direto a cada exemplo, dentro de uma janela de código |
+| Clareza na comunicação | Metade noite, metade névoa, azul só no que importa e temas claro e escuro |
+
+O visual segue o Manual de marca SoluTech 1.0: cores, tipografia, janelas, ícones, movimento e versões da logo.
 
 ## Por dentro
 
 Feito com HTML, CSS e JavaScript puros, sem framework e sem etapa de build.
 
 - **Fundo em WebGL** com pausa manual e respeito a quem prefere menos movimento.
-- **Traço à mão gerado por código:** os contornos das janelas e o gráfico são SVGs desenhados em JavaScript.
+- **Logo e gráfico em SVG**, nítidos em qualquer tela.
 - **Responsivo**, do celular ao desktop.
 - **Formulário de contato** com Web3Forms e verificação hCaptcha.
 

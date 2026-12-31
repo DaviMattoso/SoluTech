@@ -2,7 +2,7 @@
 
 /* =========================================================
    FUNDO: GALÁXIA DE CÓDIGO
-   Cada estrela é um caractere nas cores do VS Code. O cursor empurra
+   Cada estrela é um caractere nos azuis da marca. O cursor empurra
    os caracteres próximos e uma mola os traz de volta à órbita.
 ========================================================= */
 (() => {
@@ -27,26 +27,15 @@
     const SPACING = 1.4; // distância mínima entre caracteres, em tamanhos de letra
     const QUIET_EDGE = 70; // transição, em px, em volta dos textos
 
-    const PALETTES = {
-        dark: {
-            background: [5, 11, 26],
-            colors: ["#569cd6", "#9cdcfe", "#ce9178", "#dcdcaa", "#c586c0", "#4ec9b0", "#b5cea8", "#d4d4d4"],
-            glow: "#1b55ff",
-        },
-        light: {
-            background: [223, 227, 232],
-            colors: ["#0000ff", "#001080", "#a31515", "#795e26", "#af00db", "#267f99", "#098658", "#3b3b3b"],
-            glow: "#ffffff",
-        },
-    };
-    // Quanto cada cor aparece: azuis primeiro, como em um arquivo aberto no editor.
-    const COLOR_WEIGHTS = [0.24, 0.24, 0.12, 0.1, 0.09, 0.09, 0.06, 0.06];
+    // Noite profunda no fundo e só os azuis e a prata do manual nos caracteres.
+    const BACKGROUND = [0, 3, 14];
+    const COLORS = ["#0057fb", "#4c8dff", "#0033d9", "#c9d0d9"];
+    const COLOR_WEIGHTS = [0.4, 0.34, 0.16, 0.1];
 
     const GLYPHS = [..."{}[]()<>/;:=+*&|!?#$%@_~^.,01234567895abcdefinorstvwxyzASTX"].slice(0, 56);
     const WORDS = ["=>", "</>", "{ }", "if", "let", "null", "const"];
     const GRID = 8;
     const CELL = 64;
-    const GLOW_CELL = GRID * GRID - 1;
 
     /* ---------- Shaders ---------- */
     const compile = (type, source) => {
@@ -105,15 +94,6 @@
             pen.fillText(text, x, y + 2);
         });
 
-        const glowX = (GLOW_CELL % GRID) * CELL + CELL / 2;
-        const glowY = Math.floor(GLOW_CELL / GRID) * CELL + CELL / 2;
-        const glow = pen.createRadialGradient(glowX, glowY, 0, glowX, glowY, CELL / 2 - 1);
-        for (let stop = 0; stop <= 8; stop += 1) {
-            glow.addColorStop(stop / 8, `rgba(255, 255, 255, ${(1 - stop / 8) ** 2.4})`);
-        }
-        pen.fillStyle = glow;
-        pen.fillRect(glowX - CELL / 2, glowY - CELL / 2, CELL, CELL);
-
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
         gl.generateMipmap(gl.TEXTURE_2D);
@@ -133,8 +113,7 @@
     const gaussian = () => (random() + random() + random() + random() - 2) / 2;
 
     const isSmall = Math.min(window.innerWidth, window.innerHeight) < 700;
-    const GLOWS = 26;
-    const total = (isSmall ? 1100 : 3200) + GLOWS;
+    const total = isSmall ? 1100 : 3200;
     let count = total;
 
     const radius = new Float32Array(total); // 0 a 1 no disco; negativo para estrelas soltas
@@ -178,16 +157,15 @@
     };
 
     // Dois braços, como as duas peças do símbolo.
-    const pickOrbit = (index, isGlow) => {
-        const distance = isGlow ? random() ** 1.6 * 0.8 : 0.05 + random() ** 1.25 * 0.95;
-        const spread = gaussian() * (isGlow ? 0.3 : 0.72 + 0.4 * (1 - distance));
+    const pickOrbit = (index) => {
+        const distance = 0.05 + random() ** 1.25 * 0.95;
+        const spread = gaussian() * (0.72 + 0.4 * (1 - distance));
         return { distance, theta: (index % 2) * Math.PI + Math.log(distance + 0.09) * 2.5 + spread };
     };
 
     for (let i = 0; i < total; i += 1) {
-        const isGlow = i < GLOWS;
-        const isLoose = !isGlow && random() < 0.24;
-        const isWord = !isGlow && random() < 0.055;
+        const isLoose = random() < 0.24;
+        const isWord = random() < 0.055;
 
         for (let attempt = 0; attempt < 24; attempt += 1) {
             let isPlaced = true;
@@ -198,30 +176,26 @@
                 size[i] = 9 + random() ** 3 * 13;
                 alpha[i] = 0.16 + random() ** 2 * 0.5;
             } else {
-                const { distance, theta } = pickOrbit(i, isGlow);
+                const { distance, theta } = pickOrbit(i);
                 radius[i] = distance;
                 angle[i] = theta;
-                lift[i] = isGlow ? gaussian() * 0.06 : 0;
-                size[i] = isGlow ? 0.26 + random() * 0.3 : 9 + distance * 5 + random() ** 4 * 10;
-                alpha[i] = isGlow ? 0.1 * (1.15 - distance) : 0.55 + random() * 0.45;
+                lift[i] = 0;
+                size[i] = 9 + distance * 5 + random() ** 4 * 10;
+                alpha[i] = 0.55 + random() * 0.45;
             }
             if (isWord) size[i] = size[i] * 1.15 + 9;
 
-            if (!isGlow) {
-                // No disco a distância é medida no plano da galáxia, que gira inteiro sem se deformar.
-                const x = isLoose ? angle[i] * window.innerWidth : Math.cos(angle[i]) * radius[i] * reachAtStart;
-                const y = isLoose ? lift[i] * window.innerHeight * 1.2 : Math.sin(angle[i]) * radius[i] * reachAtStart;
-                isPlaced = claimSpot(isLoose ? "solta" : "disco", x, y, size[i] * SPACING * (isLoose ? 1.4 : 1.25));
-            }
+            // No disco a distância é medida no plano da galáxia, que gira inteiro sem se deformar.
+            const x = isLoose ? angle[i] * window.innerWidth : Math.cos(angle[i]) * radius[i] * reachAtStart;
+            const y = isLoose ? lift[i] * window.innerHeight * 1.2 : Math.sin(angle[i]) * radius[i] * reachAtStart;
+            isPlaced = claimSpot(isLoose ? "solta" : "disco", x, y, size[i] * SPACING * (isLoose ? 1.4 : 1.25));
             if (isPlaced) break;
             alpha[i] = 0; // sem espaço livre, este caractere não aparece
         }
 
-        stars[i * 4 + 3] = isGlow
-            ? GLOW_CELL
-            : isWord
-              ? GLYPHS.length + Math.floor(random() * WORDS.length)
-              : Math.floor(random() * GLYPHS.length);
+        stars[i * 4 + 3] = isWord
+            ? GLYPHS.length + Math.floor(random() * WORDS.length)
+            : Math.floor(random() * GLYPHS.length);
         tone[i] = pickTone();
     }
     mesh.clear();
@@ -239,29 +213,24 @@
     const viewUniform = gl.getUniformLocation(program, "u_view");
     const ratioUniform = gl.getUniformLocation(program, "u_ratio");
 
-    /* ---------- Tema ---------- */
+    /* ---------- Cores ---------- */
     const toRgb = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
-    let brightness = 1;
 
     const applyPalette = () => {
-        const isLight = root.dataset.theme === "light";
-        const palette = PALETTES[isLight ? "light" : "dark"];
-        const [red, green, blue] = palette.background;
-        const list = palette.colors.map(toRgb);
-        const glow = toRgb(palette.glow);
-
-        for (let i = 0; i < total; i += 1) colors.set(i < GLOWS ? glow : list[tone[i]], i * 4);
+        const list = COLORS.map(toRgb);
+        for (let i = 0; i < total; i += 1) colors.set(list[tone[i]], i * 4);
+        const [red, green, blue] = BACKGROUND;
         gl.clearColor(red / 255, green / 255, blue / 255, 1);
-        // No escuro as luzes se somam; no claro os caracteres são tinta.
         gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, isLight ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
-        brightness = isLight ? 0.62 : 1;
+        gl.blendFunc(gl.ONE, gl.ONE);
     };
 
     /* ---------- Medidas da página ---------- */
     const mark = document.querySelector(".mark");
     const quietElements = [...document.querySelectorAll("[data-quiet]")];
+    const nightElements = [...document.querySelectorAll(".tone-night:not(.header, .footer)")];
     let quietZones = [];
+    let nightZones = [];
     let width = 0;
     let height = 0;
     let origin = { x: 0, y: 0 };
@@ -290,6 +259,7 @@
             };
         };
         quietZones = quietElements.map(toPage);
+        nightZones = nightElements.map(toPage);
         const box = mark ? toPage(mark) : { left: 0, right: width, top: 0, bottom: height };
         origin = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
     };
@@ -323,6 +293,8 @@
 
     const draw = (step, elapsed) => {
         const scroll = window.scrollY;
+        // Áreas claras cobrem o fundo: sem noite na tela, não há o que desenhar.
+        if (nightZones.length && !nightZones.some((zone) => zone.bottom > scroll && zone.top < scroll + height)) return;
         const travel = smooth(Math.min(Math.max(scroll / (height * 1.15), 0), 1));
         const journey = scroll / Math.max(root.scrollHeight - height, 1);
 
@@ -331,7 +303,7 @@
         const centerY = origin.y + (height * 0.5 - origin.y) * travel;
         const reach = Math.max(width * 0.7, height * 0.8) * (1 + travel * 0.45);
         const flatness = 0.52 + journey * 0.34;
-        const dim = (1 - travel * 0.34) * brightness;
+        const dim = (0.95 - travel * 0.4);
         spin += ROTATION * elapsed;
         const turn = spin + journey * 1.1;
         const tiltCos = Math.cos(TILT);
@@ -359,40 +331,35 @@
                 y = centerY + planeX * tiltSin + planeY * tiltCos;
             }
 
-            let glyphSize = size[i];
+            const glyphSize = size[i];
             let light = alpha[i] * dim;
 
-            if (i < GLOWS) {
-                glyphSize = Math.min(size[i] * reach, 500);
-                light *= 1 - travel * 0.45;
-            } else {
-                const awayX = x + offset[slot] - pointer.x;
-                const awayY = y + offset[slot + 1] - pointer.y;
-                const distance = Math.sqrt(awayX * awayX + awayY * awayY) || 1;
-                if (pointer.strength > 0.01 && distance < REPEL_RADIUS) {
-                    const push = ((1 - distance / REPEL_RADIUS) * REPEL_FORCE * pointer.strength * step) / distance;
-                    offset[slot + 2] += awayX * push;
-                    offset[slot + 3] += awayY * push;
-                }
-                offset[slot + 2] = (offset[slot + 2] - offset[slot] * SPRING * step) * friction;
-                offset[slot + 3] = (offset[slot + 3] - offset[slot + 1] * SPRING * step) * friction;
-                offset[slot] += offset[slot + 2] * step;
-                offset[slot + 1] += offset[slot + 3] * step;
-                x += offset[slot];
-                y += offset[slot + 1];
-
-                // Perto dos textos os caracteres se apagam, para a leitura vir primeiro.
-                let quiet = 1;
-                for (const zone of zones) {
-                    const gapX = Math.max(zone.left - x, x - zone.right, 0);
-                    const gapY = Math.max(zone.top - scroll - y, y - zone.bottom + scroll, 0);
-                    if (gapX < QUIET_EDGE && gapY < QUIET_EDGE) {
-                        quiet = Math.min(quiet, 0.13 + 0.87 * Math.min(Math.hypot(gapX, gapY) / QUIET_EDGE, 1));
-                    }
-                }
-                const pushed = Math.min((Math.abs(offset[slot]) + Math.abs(offset[slot + 1])) / 90, 1);
-                light = Math.min(light * (1 + pushed * 0.9), 1) * quiet;
+            const awayX = x + offset[slot] - pointer.x;
+            const awayY = y + offset[slot + 1] - pointer.y;
+            const distance = Math.sqrt(awayX * awayX + awayY * awayY) || 1;
+            if (pointer.strength > 0.01 && distance < REPEL_RADIUS) {
+                const push = ((1 - distance / REPEL_RADIUS) * REPEL_FORCE * pointer.strength * step) / distance;
+                offset[slot + 2] += awayX * push;
+                offset[slot + 3] += awayY * push;
             }
+            offset[slot + 2] = (offset[slot + 2] - offset[slot] * SPRING * step) * friction;
+            offset[slot + 3] = (offset[slot + 3] - offset[slot + 1] * SPRING * step) * friction;
+            offset[slot] += offset[slot + 2] * step;
+            offset[slot + 1] += offset[slot + 3] * step;
+            x += offset[slot];
+            y += offset[slot + 1];
+
+            // Perto dos textos os caracteres se apagam, para a leitura vir primeiro.
+            let quiet = 1;
+            for (const zone of zones) {
+                const gapX = Math.max(zone.left - x, x - zone.right, 0);
+                const gapY = Math.max(zone.top - scroll - y, y - zone.bottom + scroll, 0);
+                if (gapX < QUIET_EDGE && gapY < QUIET_EDGE) {
+                    quiet = Math.min(quiet, 0.13 + 0.87 * Math.min(Math.hypot(gapX, gapY) / QUIET_EDGE, 1));
+                }
+            }
+            const pushed = Math.min((Math.abs(offset[slot]) + Math.abs(offset[slot + 1])) / 90, 1);
+            light = Math.min(light * (1 + pushed * 0.9), 1) * quiet;
 
             stars[slot] = x;
             stars[slot + 1] = y;
@@ -461,11 +428,6 @@
         if (isStill()) draw(0, 0);
     }).observe(document.body);
     window.addEventListener("resize", measure);
-
-    new MutationObserver(() => {
-        applyPalette();
-        if (isStill()) draw(0, 0);
-    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
     canvas.addEventListener("webglcontextlost", () => {
         cancelAnimationFrame(frame);
