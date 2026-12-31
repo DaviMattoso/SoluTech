@@ -101,7 +101,7 @@
         const isCurrent = () => mine === run && isOpen();
         const timeout = setTimeout(() => {
             if (isCurrent() && !root.classList.contains("film-playing")) finish();
-        }, PATIENCE);
+        }, isReplay ? PATIENCE * 3 : PATIENCE); // quem pediu para rever espera mais
         try {
             const [wordmark] = await prepare();
             if (!isCurrent()) return;
