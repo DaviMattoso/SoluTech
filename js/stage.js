@@ -141,6 +141,7 @@
         let wasBuilt = false;
         let wasFilled = false;
         let doorColor = "";
+        const doorTone = new T3.Color();
 
         const resize = () => {
             width = innerWidth;
@@ -201,7 +202,7 @@
             const begin = Math.max(0, opening.offsetTop + opening.offsetHeight - height);
             const d = clamp((scrollY - begin) / Math.max(start - begin, 1));
             // O texto sai antes da travessia, para não ficar por cima das peças.
-            opening.style.setProperty("--away", step(0.12, 0.5, d).toFixed(3));
+            opening.style.setProperty("--away", step(0.08, 0.44, d).toFixed(3));
             const inside = pointer.isInside && d < 0.05 ? 1 : 0;
             pointer.near = follow(pointer.near, inside, 5, passed);
             depth = follow(depth, 1, 2.4, passed);
@@ -210,13 +211,13 @@
 
             quiet = [];
             // Do lugar dele na página até o centro da tela, e então através das duas peças.
-            const travel = step(0.02, 0.5, d);
-            const through = step(0.3, 0.76, d);
+            const travel = step(0, 0.46, d);
+            const through = step(0.3, 0.86, d);
             const scale = place(box);
             const from = logo.position.clone();
             const size = Math.min(1.5, (width * perPixel * 0.8) / 2.17);
-            logo.position.set(mix(from.x, 0, travel), mix(from.y, 0, travel), through * through * 9.4);
-            show(d < 0.8);
+            logo.position.set(mix(from.x, 0, travel), mix(from.y, 0, travel), 10 * (1 - Math.exp(-2.85 * through)));
+            show(through < 1);
             reveal(1, 1, 1);
             paint(flat);
             tilt(1 - through * 0.7, through * 0.1, Math.sin(travel * Math.PI) * -0.5);
@@ -224,7 +225,7 @@
 
             // Os arquivos passam pela pessoa.
             cards.forEach((card) => {
-                const run = clamp((d - 0.1 - card.deep * 0.36) / 0.4);
+                const run = clamp((d - 0.08 - card.deep * 0.36) / 0.48);
                 const spread = 1.2 + card.reach * 4.4;
                 dummy.position.set(Math.cos(card.angle) * spread * mix(0.25, 1, run), Math.sin(card.angle) * spread * 0.62 * mix(0.25, 1, run), mix(-26, 9.6, run * run));
                 dummy.rotation.set(card.turn.x * (1 + run * 2), card.turn.y * (1 + run * 2), card.turn.z * (1 + run * 3));
@@ -232,18 +233,23 @@
             });
 
             // E um deles, claro, cresce até ser a próxima página.
-            const grow = clamp((d - 0.56) / 0.4);
+            const grow = clamp((d - 0.5) / 0.48);
             door.visible = grow > 0;
             if (grow > 0) {
                 const color = getComputedStyle(find("#solucoes")).backgroundColor;
                 if (color !== doorColor) {
                     doorColor = color;
-                    door.material.color.set(color);
+                    doorTone.set(color);
                 }
+                // Nasce no azul dos outros arquivos e clareia aos poucos, sem clarão.
+                door.material.color.set(0x16357f).lerp(doorTone, step(0.05, 0.8, grow));
+                // O tamanho cresce em ritmo constante para o olho e desacelera ao chegar.
+                const near = 1 - (1 - grow) ** 1.7;
+                const size = 0.028 ** (1 - near);
                 const full = Math.max(width, height) * perPixel * 1.12;
-                door.position.z = mix(-14, 0, grow);
-                door.scale.set(mix(0.5, full * (width < height ? 0.75 : 1), grow * grow * grow), mix(0.625, full, grow * grow * grow), 1);
-                door.rotation.set((1 - grow) * 0.7, (1 - grow) * -1.1, (1 - grow) * 0.4);
+                door.position.z = mix(-7, 0, near);
+                door.scale.set(full * size * mix(0.8, width < height ? 0.75 : 1, near), full * size, 1);
+                door.rotation.set((1 - near) * 0.7, (1 - near) * -1.1, (1 - near) * 0.4);
             }
         };
 
@@ -372,19 +378,26 @@
         };
 
         /* ---------- Travessia curta ----------
-           Da abertura até Soluções, cada giro da roda do mouse anda mais.
+           Da abertura até Soluções, cada giro da roda do mouse anda mais, com partida
+           e chegada macias e um limite de velocidade, para a cena não atropelar.
            A pessoa continua no controle: dá para parar no meio ou voltar. */
-        const GAIN = 2.8;
-        const passage = { goal: 0, spot: 0, frame: 0, last: 0, isOn: false };
+        const GAIN = 2.4;
+        const SPRING = 6.2;
+        const TOP_SPEED = 1.15; // alturas de tela por segundo
+        const passage = { goal: 0, spot: 0, speed: 0, frame: 0, last: 0, isOn: false };
         const passageEnd = () => find("#solucoes").offsetTop - parseFloat(getComputedStyle(root).scrollPaddingTop);
         const walk = (now) => {
             passage.frame = 0;
             // Outra coisa moveu a página (teclado, barra de rolagem, link): ela tem prioridade.
             if (Math.abs(scrollY - passage.spot) > 3) return;
             // O navegador arredonda scrollY: a conta segue na posição exata.
-            const next = follow(passage.spot, passage.goal, 10, clamp((now - passage.last) / 1000, 0, 0.05));
+            const passed = clamp((now - passage.last) / 1000, 0, 0.034);
             passage.last = now;
-            const isThere = Math.abs(passage.goal - next) < 0.6;
+            const limit = TOP_SPEED * height;
+            const pull = (passage.goal - passage.spot) * SPRING * SPRING - 2 * SPRING * passage.speed;
+            passage.speed = clamp(passage.speed + pull * passed, -limit, limit);
+            const next = clamp(passage.spot + passage.speed * passed, 0, passageEnd());
+            const isThere = Math.abs(passage.goal - next) < 0.6 && Math.abs(passage.speed) < 20;
             passage.spot = isThere ? passage.goal : next;
             scrollTo({ top: passage.spot, behavior: "instant" });
             if (!isThere) passage.frame = requestAnimationFrame(walk);
@@ -403,9 +416,16 @@
             passage.goal = clamp(from + delta * GAIN, 0, end);
             if (isMoving) return;
             passage.spot = scrollY;
+            passage.speed = 0;
             passage.last = performance.now();
             passage.frame = requestAnimationFrame(walk);
         };
+        // Teclado, clique ou toque interrompem o embalo na hora.
+        const letGo = () => {
+            cancelAnimationFrame(passage.frame);
+            passage.frame = 0;
+        };
+        ["keydown", "pointerdown", "touchstart"].forEach((name) => addEventListener(name, letGo, { passive: true }));
         // Só neste trecho a página espera pelo script para rolar.
         const watchPassage = () => {
             const isOn = scrollY <= passageEnd() + 2;

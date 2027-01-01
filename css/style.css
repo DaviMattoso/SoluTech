@@ -1600,7 +1600,7 @@ li[data-step="3"] .order-stage {
 }
 
 .has-stage .dive {
-    height: 60svh;
+    height: 78svh;
     display: block;
 }
 
@@ -2171,7 +2171,7 @@ li[data-step="3"] .order-stage {
 
 @media (max-width: 960px) {
     .has-stage .dive {
-        height: 42svh;
+        height: 56svh;
     }
 
     .has-stage .method .container {
