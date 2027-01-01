@@ -22,9 +22,6 @@
     const methodStage = find(".method-stage > div");
     const steps = [...document.querySelectorAll(".steps li")];
     const stepList = find(".steps");
-    const contact = find(".contact");
-    const contactStage = find(".contact-stage");
-    const fields = [...document.querySelectorAll("#contact-form :is(input, textarea)[required]")];
     const ordersDial = find("#dial-orders");
     const minutesDial = find("#dial-minutes");
 
@@ -136,10 +133,8 @@
         let depth = 0.35;
         let flat = 1;
         let built = 0;
-        let filled = 0;
         let hit = 9;
         let wasBuilt = false;
-        let wasFilled = false;
         let doorColor = "";
         const doorTone = new T3.Color();
 
@@ -310,25 +305,6 @@
             });
         };
 
-        const sceneContact = (passed) => {
-            const done = fields.filter((field) => (field.type === "checkbox" ? field.checked : field.value.trim() && field.validity.valid)).length;
-            filled = follow(filled, done / fields.length, 4, passed);
-            const box = contactStage.getBoundingClientRect();
-            const scale = place(box) * 0.8;
-            const isWhole = done === fields.length && filled > 0.985;
-            if (isWhole && !wasFilled) strike();
-            wasFilled = isWhole;
-
-            show(box.height > 0);
-            door.visible = false;
-            depth = 1;
-            reveal(1, 1, mix(0.35, 1, filled));
-            paint(0.35);
-            tilt(1, 0, (1 - filled) * -0.45);
-            pose(scale, (1 - filled) * 1.15 * (1 - (isWhole ? 1 : 0)), (1 - filled) * 0.25);
-            hideCards();
-        };
-
         const hideCards = () => cards.forEach((card) => {
             dummy.position.set(0, 0, 50);
             put(card, 0);
@@ -343,16 +319,10 @@
         /** Desenha a cena que está na tela. Devolve falso quando não há nada a mostrar. */
         let isBlank = false;
         const render = (passed) => {
-            const boxes = { method: method.getBoundingClientRect(), contact: contact.getBoundingClientRect(), consulting: consulting.getBoundingClientRect(), solutions: find("#solucoes").getBoundingClientRect() };
-            const middle = height / 2;
-            const nearest = ["method", "contact"].filter((name) => isOn(boxes[name])).sort((a, b) => {
-                const far = ({ top, bottom }) => Math.max(0, top - middle, middle - bottom);
-                return far(boxes[a]) - far(boxes[b]);
-            })[0];
+            const boxes = { method: method.getBoundingClientRect(), consulting: consulting.getBoundingClientRect(), solutions: find("#solucoes").getBoundingClientRect() };
             if (boxes.solutions.top > 0) sceneOpening(passed);
             else if (isOn(boxes.consulting)) sceneConsulting(passed, boxes.consulting);
-            else if (nearest === "method") sceneMethod(passed);
-            else if (nearest === "contact") sceneContact(passed);
+            else if (isOn(boxes.method)) sceneMethod(passed);
             else {
                 if (!isBlank) renderer.clear();
                 isBlank = true;

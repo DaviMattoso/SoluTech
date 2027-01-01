@@ -1285,7 +1285,7 @@ li[data-step="3"] .order-stage {
    9. CONTATO
 ========================================================= */
 .contact {
-    padding-block: var(--space);
+    padding-block: clamp(56px, 8vw, 88px);
 }
 
 .contact-container {
@@ -1432,11 +1432,107 @@ li[data-step="3"] .order-stage {
     font-weight: 600;
 }
 
+/* No computador, contato e rodapé cabem juntos numa tela. */
+@media (min-width: 961px) {
+    .contact {
+        min-height: calc(100svh - var(--header-height) - 234px);
+        padding-block: 26px;
+        display: grid;
+        align-items: center;
+    }
+
+    .contact h2 {
+        font-size: clamp(3rem, 5vw, 4.75rem);
+    }
+
+    .contact-copy > p {
+        margin-block: 18px 20px;
+        font-size: 1.0625rem;
+    }
+
+    .contact-info {
+        margin-top: 16px;
+    }
+
+    .contact-info a {
+        padding-block: 6px;
+    }
+
+    .contact-form {
+        padding: 22px 28px 24px;
+        gap: 14px 20px;
+    }
+
+    .form-field label {
+        margin-bottom: 5px;
+    }
+
+    .form-field input {
+        min-height: 46px;
+        padding-block: 8px;
+    }
+
+    .form-field textarea {
+        height: 84px;
+        min-height: 84px;
+        padding-block: 9px;
+    }
+
+    .form-status:empty {
+        margin-top: -14px;
+    }
+
+    .consent-field {
+        font-size: 0.9375rem;
+    }
+}
+
+@media (min-width: 961px) and (max-height: 899px) {
+    .contact {
+        padding-block: 14px;
+    }
+
+    .contact h2 {
+        font-size: 3.5rem;
+    }
+
+    .contact-form {
+        padding-block: 16px 12px;
+        row-gap: 11px;
+    }
+}
+
+/* A verificação se apresenta sozinha: o rótulo fica para o leitor de tela e o botão vai ao lado. */
+@media (min-width: 1100px) {
+    .captcha-field {
+        grid-column: 1;
+        width: 303px;
+    }
+
+    .captcha-field__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .contact-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-submit {
+        grid-column: 2;
+        align-self: center;
+        justify-self: end;
+    }
+}
+
 /* =========================================================
    10. RODAPÉ E 404
 ========================================================= */
 .footer {
-    padding-top: clamp(56px, 7vw, 96px);
+    padding-top: 36px;
     background: var(--noite);
     color: var(--muted);
 }
@@ -1447,14 +1543,14 @@ li[data-step="3"] .order-stage {
     gap: 40px clamp(24px, 4vw, 64px);
 }
 
-/* Mínimo do manual para a versão com slogan: 240 px. */
 .footer-brand img {
-    width: 240px;
+    width: 190px;
+    height: auto;
 }
 
 .footer-brand p {
     max-width: 18rem;
-    margin-top: 28px;
+    margin-top: 16px;
 }
 
 .footer h3 {
@@ -1502,8 +1598,8 @@ li[data-step="3"] .order-stage {
 }
 
 .copyright {
-    margin-top: clamp(48px, 6vw, 88px);
-    padding-block: 20px 28px;
+    margin-top: 24px;
+    padding-block: 6px 10px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1516,6 +1612,25 @@ li[data-step="3"] .order-stage {
 .copyright a,
 .copyright button {
     padding-block: 10px;
+}
+
+@media (min-width: 961px) {
+    .footer {
+        padding-top: 26px;
+    }
+
+    .footer-grid > div > a:not(.footer-logo) {
+        padding-block: 2px;
+    }
+
+    .footer-social {
+        margin-top: 4px;
+    }
+
+    .copyright {
+        margin-top: 14px;
+        padding-block: 2px 4px;
+    }
 }
 
 .copyright button {
@@ -1594,8 +1709,7 @@ li[data-step="3"] .order-stage {
 }
 
 .dive,
-.method-stage,
-.contact-stage {
+.method-stage {
     display: none;
 }
 
@@ -1610,12 +1724,6 @@ li[data-step="3"] .order-stage {
 
 .has-stage .consulting {
     padding-bottom: calc(var(--space) + 16svh);
-}
-
-.has-stage .contact-stage {
-    height: clamp(260px, 24vw, 360px);
-    margin-top: 40px;
-    display: block;
 }
 
 /* Método com o símbolo: os passos correm à esquerda e a construção fica à vista. */
@@ -2204,10 +2312,6 @@ li[data-step="3"] .order-stage {
     .has-stage .steps::before,
     .has-stage .steps::after {
         bottom: 120px;
-    }
-
-    .has-stage .contact-stage {
-        height: 260px;
     }
 }
 
