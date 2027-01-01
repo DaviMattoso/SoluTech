@@ -1600,8 +1600,12 @@ li[data-step="3"] .order-stage {
 }
 
 .has-stage .dive {
-    height: 95svh;
+    height: 60svh;
     display: block;
+}
+
+.stage-on :is(.hero-content, .shelf) {
+    opacity: calc(1 - var(--away, 0));
 }
 
 .has-stage .consulting {
@@ -2167,7 +2171,7 @@ li[data-step="3"] .order-stage {
 
 @media (max-width: 960px) {
     .has-stage .dive {
-        height: 70svh;
+        height: 42svh;
     }
 
     .has-stage .method .container {

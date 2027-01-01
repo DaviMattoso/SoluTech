@@ -196,8 +196,12 @@
         /* ---------- Cenas ---------- */
         const sceneOpening = (passed) => {
             const box = mark.getBoundingClientRect();
-            const start = opening.offsetHeight + dive.offsetHeight + opening.offsetTop - height * 0.55;
-            const d = clamp(scrollY / Math.max(start, 1));
+            const start = opening.offsetHeight + dive.offsetHeight + opening.offsetTop - height * 0.85;
+            // No celular a abertura passa da tela: a travessia espera os atalhos aparecerem.
+            const begin = Math.max(0, opening.offsetTop + opening.offsetHeight - height);
+            const d = clamp((scrollY - begin) / Math.max(start - begin, 1));
+            // O texto sai antes da travessia, para não ficar por cima das peças.
+            opening.style.setProperty("--away", step(0.12, 0.5, d).toFixed(3));
             const inside = pointer.isInside && d < 0.05 ? 1 : 0;
             pointer.near = follow(pointer.near, inside, 5, passed);
             depth = follow(depth, 1, 2.4, passed);
@@ -367,6 +371,52 @@
             return true;
         };
 
+        /* ---------- Travessia curta ----------
+           Da abertura até Soluções, cada giro da roda do mouse anda mais.
+           A pessoa continua no controle: dá para parar no meio ou voltar. */
+        const GAIN = 2.8;
+        const passage = { goal: 0, spot: 0, frame: 0, last: 0, isOn: false };
+        const passageEnd = () => find("#solucoes").offsetTop - parseFloat(getComputedStyle(root).scrollPaddingTop);
+        const walk = (now) => {
+            passage.frame = 0;
+            // Outra coisa moveu a página (teclado, barra de rolagem, link): ela tem prioridade.
+            if (Math.abs(scrollY - passage.spot) > 3) return;
+            // O navegador arredonda scrollY: a conta segue na posição exata.
+            const next = follow(passage.spot, passage.goal, 10, clamp((now - passage.last) / 1000, 0, 0.05));
+            passage.last = now;
+            const isThere = Math.abs(passage.goal - next) < 0.6;
+            passage.spot = isThere ? passage.goal : next;
+            scrollTo({ top: passage.spot, behavior: "instant" });
+            if (!isThere) passage.frame = requestAnimationFrame(walk);
+        };
+        const onWheel = (event) => {
+            if (event.ctrlKey || event.shiftKey || event.defaultPrevented || !event.deltaY || !root.classList.contains("stage-on")) return;
+            const end = passageEnd();
+            const isMoving = passage.frame !== 0;
+            const from = isMoving ? passage.goal : scrollY;
+            if (event.deltaY > 0 ? from >= end - 2 : from <= 0 || from > end + 2) {
+                if (isMoving) event.preventDefault();
+                return;
+            }
+            event.preventDefault();
+            const delta = event.deltaY * [1, 33, height][event.deltaMode];
+            passage.goal = clamp(from + delta * GAIN, 0, end);
+            if (isMoving) return;
+            passage.spot = scrollY;
+            passage.last = performance.now();
+            passage.frame = requestAnimationFrame(walk);
+        };
+        // Só neste trecho a página espera pelo script para rolar.
+        const watchPassage = () => {
+            const isOn = scrollY <= passageEnd() + 2;
+            if (isOn === passage.isOn) return;
+            passage.isOn = isOn;
+            if (isOn) addEventListener("wheel", onWheel, { passive: false });
+            else removeEventListener("wheel", onWheel);
+        };
+        addEventListener("scroll", watchPassage, { passive: true });
+        watchPassage();
+
         /* ---------- Ciclo ---------- */
         let last = 0;
         let slow = 0;
@@ -374,6 +424,10 @@
         let frame = 0;
         const quit = () => {
             cancelAnimationFrame(frame);
+            cancelAnimationFrame(passage.frame);
+            removeEventListener("scroll", watchPassage);
+            removeEventListener("wheel", onWheel);
+            opening.style.removeProperty("--away");
             const before = find("#solucoes").getBoundingClientRect().top;
             root.classList.remove("has-stage", "stage-on");
             const after = find("#solucoes").getBoundingClientRect().top;
